@@ -530,14 +530,14 @@
 
         <div class="bg-orange-50 border-2 border-orange-200 rounded-3xl px-8 py-4 flex items-center gap-3">
             <div class="text-2xl sm:text-3xl font-black text-carrotDark">
-                你總共攞到 <span id="summary-earned">0</span> 個 <span id="summary-reward-emoji">🥕</span>！
+                一共獲得 <span id="summary-earned">0</span> 個 <span id="summary-reward-emoji">🥕</span>！
             </div>
         </div>
 
         <div id="summary-stats" class="text-sm font-bold text-stone-500"></div>
 
         <div id="summary-tip" class="hidden text-sm font-bold text-amber-800 bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2">
-            💡 題目太難？可於設定揀特定音嚟集中練習！
+            💡 題目太難？可於設定揀選特定嘅音，集中練習！
         </div>
 
         <div id="summary-carrots-grid" class="flex flex-wrap justify-center gap-1.5 max-w-xl max-h-32 overflow-y-auto px-2"></div>
@@ -547,7 +547,7 @@
                 再玩一次 🔄
             </button>
             <button type="button" id="summary-settings-btn" class="btn-pill bg-white border-2 border-stone-300 text-wood font-black text-lg px-8 py-3.5 rounded-3xl shadow-sm">
-                返去設定 ⚙️
+                返回設定 ⚙️
             </button>
         </div>
     </div>
@@ -1490,7 +1490,7 @@
                 document.getElementById('summary-earned').textContent = game.earnedCount;
                 document.getElementById('summary-reward-emoji').textContent = config.rewardEmoji;
                 document.getElementById('summary-top-emoji').textContent = `🐰${config.rewardEmoji}`;
-                document.getElementById('summary-stats').textContent = `今次總共完成咗 ${game.completedCount} 粒音符`;
+                document.getElementById('summary-stats').textContent = `今次一共完成咗 ${game.completedCount} 粒音符`;
 
                 const tipEl = document.getElementById('summary-tip');
                 if (game.earnedCount < 10) tipEl.classList.remove('hidden');
@@ -1498,8 +1498,8 @@
 
                 const msgEl = document.getElementById('summary-message');
                 if (game.earnedCount >= 12) msgEl.textContent = '嘩！大豐收，你真係超級高手！🏆';
-                else if (game.earnedCount >= 6) msgEl.textContent = '好犀利呀！搵到好多獎勵，繼續保持！🌟';
-                else msgEl.textContent = '做得好呀！再試一次一定摘到更多！💪';
+                else if (game.earnedCount >= 6) msgEl.textContent = '好犀利呀！收集到好多獎勵，繼續保持！🌟';
+                else msgEl.textContent = '做得好呀！再試一次一定收集到更多！💪';
 
                 const grid = document.getElementById('summary-carrots-grid');
                 grid.innerHTML = '';
