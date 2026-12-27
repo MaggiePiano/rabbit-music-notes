@@ -287,13 +287,13 @@
                     <h2 class="text-sm sm:text-base font-black text-wood">3. 音符節奏（可複選）</h2>
                 </div>
                 <div class="flex flex-col gap-1.5">
-                    <button type="button" data-rhythm="whole" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-emerald-100 border-emerald-400 text-emerald-900">
+                    <button type="button" data-rhythm="whole" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-white border-stone-200 text-stone-400">
                         <span class="flex items-center gap-2"><span class="text-xl leading-none"></span><span>全音符（數 1-2-3-4）</span></span>
-                        <span class="check-badge text-sm">✅</span>
+                        <span class="check-badge text-sm">⬜</span>
                     </button>
-                    <button type="button" data-rhythm="half" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-emerald-100 border-emerald-400 text-emerald-900">
+                    <button type="button" data-rhythm="half" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-white border-stone-200 text-stone-400">
                         <span class="flex items-center gap-2"><span class="text-xl leading-none"></span><span>二分音符（數 1-2）</span></span>
-                        <span class="check-badge text-sm">✅</span>
+                        <span class="check-badge text-sm">⬜</span>
                     </button>
                     <button type="button" data-rhythm="quarter" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-emerald-100 border-emerald-400 text-emerald-900">
                         <span class="flex items-center gap-2"><span class="text-xl leading-none">♩</span><span>四分音符</span></span>
@@ -310,10 +310,10 @@
     </div>
     <div class="flex items-center justify-center gap-3">
         <button type="button" id="bpm-minus-btn" class="btn-pill w-8 h-8 rounded-xl bg-white border-2 border-rose-300 text-rose-700 font-black text-lg flex items-center justify-center">−</button>
-        <span id="setup-bpm-val" class="min-w-[46px] text-center text-xl font-black text-carrotDark">70</span>
+        <span id="setup-bpm-val" class="min-w-[46px] text-center text-xl font-black text-carrotDark">80</span>
         <button type="button" id="bpm-plus-btn" class="btn-pill w-8 h-8 rounded-xl bg-white border-2 border-rose-300 text-rose-700 font-black text-lg flex items-center justify-center">+</button>
     </div>
-    <input type="range" id="bpm-slider" class="bpm-slider w-full" min="40" max="120" step="5" value="70">
+    <input type="range" id="bpm-slider" class="bpm-slider w-full" min="40" max="120" step="5" value="80">
     <div class="flex items-center justify-between gap-1.5">
         <button type="button" data-bpm="60" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">60</button>
         <button type="button" data-bpm="80" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-rose-200 border-rose-500 text-rose-950">80</button>
@@ -385,7 +385,7 @@
                 </div>
                 <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl px-2.5 py-1 font-black text-xs text-rose-800 flex items-center gap-1">
                     <span>🥁</span>
-                    <span id="game-bpm-badge">BPM 70</span>
+                    <span id="game-bpm-badge">BPM 80</span>
                 </div>
                 <div id="clef-badge" class="bg-orange-50 border-2 border-orange-200 rounded-2xl px-2.5 py-1 font-bold text-xs text-orange-800 hidden md:block">
                     𝄞 高音
@@ -433,7 +433,7 @@
                     </div>
                 </div>
                 <div id="beat-bpm-label" class="mt-1 px-3 py-0.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 font-black text-xs shadow">
-                    Hold 實個音 (BPM 70)
+                    Hold 實個音 (BPM 80)
                 </div>
             </div>
 
@@ -536,6 +536,10 @@
 
         <div id="summary-stats" class="text-sm font-bold text-stone-500"></div>
 
+        <div id="summary-tip" class="hidden text-sm font-bold text-amber-800 bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2">
+            💡 題目太難？可於設定揀特定音嚟集中練習！
+        </div>
+
         <div id="summary-carrots-grid" class="flex flex-wrap justify-center gap-1.5 max-w-xl max-h-32 overflow-y-auto px-2"></div>
 
         <div class="flex items-center justify-center gap-4 flex-wrap pt-2">
@@ -626,7 +630,7 @@
                 clefMode: 'treble',    // 'treble' | 'bass' | 'mix'
                 selectedNoteNames: ['C4', 'D4', 'E4', 'F4', 'G4'],
                 rhythms: ['quarter'],
-                bpm: 80,               // Default 70 BPM (40-120)
+                bpm: 80,               // Default 80 BPM (40-120)
                 gameMode: 'timed',     // 'timed' | 'endless'
                 rewardEmoji: '🥕',
                 showHint: false,       // DEFAULT OFF
@@ -1487,6 +1491,10 @@
                 document.getElementById('summary-reward-emoji').textContent = config.rewardEmoji;
                 document.getElementById('summary-top-emoji').textContent = `🐰${config.rewardEmoji}`;
                 document.getElementById('summary-stats').textContent = `今次總共完成咗 ${game.completedCount} 粒音符`;
+
+                const tipEl = document.getElementById('summary-tip');
+                if (game.earnedCount < 10) tipEl.classList.remove('hidden');
+                else tipEl.classList.add('hidden');
 
                 const msgEl = document.getElementById('summary-message');
                 if (game.earnedCount >= 12) msgEl.textContent = '嘩！大豐收，你真係超級高手！🏆';
