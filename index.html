@@ -31,7 +31,9 @@
             min-height: 100vh;
             margin: 0;
             padding: 0;
-            overflow: auto;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             background: linear-gradient(180deg, #D8F3FF 0%, #F2FBFF 52%, #DCF5C9 52%, #C2ECAA 100%);
             color: #5C4636;
             font-family: "Fredoka", "Noto Sans TC", system-ui, -apple-system, sans-serif;
@@ -39,10 +41,6 @@
             -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
-        }
-
-        @media (max-height: 620px), (max-width: 720px) {
-            html, body { overflow-y: auto; }
         }
 
         .storybook-card {
@@ -189,7 +187,7 @@
         }
     </style>
 </head>
-<body class="flex items-center justify-center p-2 sm:p-3">
+<body class="min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-3">
 
     <!-- Background Clouds -->
     <div class="cloud w-28 h-10 top-6 left-8 hidden sm:block"></div>
@@ -199,7 +197,7 @@
     <!-- ========================================================= -->
     <!-- SCREEN 1: SETUP / SETTINGS SCREEN                          -->
     <!-- ========================================================= -->
-    <div id="setup-screen" class="relative z-10 w-full max-w-5xl storybook-card rounded-[2rem] p-3.5 sm:p-5 flex flex-col gap-3">
+    <div id="setup-screen" class="relative z-10 w-full max-w-5xl storybook-card rounded-[2rem] p-3.5 sm:p-5 flex flex-col gap-3 my-1 sm:my-0">
         
         <!-- Top Bar -->
         <div class="flex items-center justify-between flex-wrap gap-2">
@@ -209,7 +207,7 @@
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-wood tracking-tight">兔仔認音大冒險</h1>
-                    <p class="text-xs font-bold text-emerald-700/80">彈啱音幫兔仔向前衝，收集好多好多獎勵！ <span id="header-reward-preview">🥕</span>！（零音效干擾）</p>
+                    <p class="text-xs font-bold text-emerald-700/80">彈啱音幫兔仔向前衝，收集好多好多獎勵！ <span id="header-reward-preview">🥕</span></p>
                 </div>
             </div>
             <!-- Top-right Custom Reward Emoji Input -->
@@ -265,7 +263,7 @@
                     </button>
                     <button type="button" data-clef="mix" class="clef-btn btn-pill py-1.5 rounded-2xl border-2 font-bold text-xs sm:text-sm bg-white border-stone-200 text-stone-500">
                         <div class="text-xl leading-tight">🎹</div>
-                        <div>混合 Grand Staff</div>
+                        <div>混合 (Grand Staff)</div>
                     </button>
                 </div>
                 <!-- Sub-section: 逐粒音符多選 -->
@@ -273,13 +271,13 @@
                     <div class="text-[11px] font-bold text-orange-900">逐粒音符多選（最少 1 粒）：</div>
                     <div id="note-filter-buttons" class="flex flex-wrap gap-1.5"></div>
                     <div id="mix-note-notice" class="hidden text-xs font-bold text-orange-900 bg-orange-100 border border-orange-300 rounded-xl px-2.5 py-1.5">
-                        混合模式會出齊所有音
+                        混合模式會出齊晒所有音
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Row 2: Section 3 (節奏), Section 4 (BPM), Section 5 (遊戲模式 + 提示) -->
+        <!-- Row 2: Section 3 (節奏), Section 4 (BPM), Section 5 (遊戲模式 + 提示 + Buffer) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             
             <!-- Section 3: 音符節奏 -->
@@ -294,7 +292,7 @@
                         <span class="check-badge text-sm">✅</span>
                     </button>
                     <button type="button" data-rhythm="half" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-emerald-100 border-emerald-400 text-emerald-900">
-                        <span class="flex items-center gap-2"><span class="text-xl leading-none">𝅗𝅥</span><span>二分音符（數 1-2）</span></span>
+                        <span class="flex items-center gap-2"><span class="text-xl leading-none">𝅗𝅥</span><span>二分音符（數 1-2）</span></span>
                         <span class="check-badge text-sm">✅</span>
                     </button>
                     <button type="button" data-rhythm="quarter" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-emerald-100 border-emerald-400 text-emerald-900">
@@ -326,7 +324,7 @@
                 </div>
             </div>
 
-            <!-- Section 5: 遊戲模式 + 音名提示開關 (Default OFF) -->
+            <!-- Section 5: 遊戲模式 + 音名提示開關 + Buffer 時間 -->
             <div class="bg-sky-50/75 border-2 border-sky-200 rounded-3xl p-3 flex flex-col gap-2">
                 <div class="flex items-center gap-1.5">
                     <span class="text-lg">⏱️</span>
@@ -342,10 +340,23 @@
                         <div class="text-[10px] font-bold opacity-80">隨時撳「玩完」</div>
                     </button>
                 </div>
-                <button type="button" id="setup-hint-toggle" class="btn-pill mt-auto w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-white border-amber-200 text-wood">
+                <button type="button" id="setup-hint-toggle" class="btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-white border-amber-200 text-wood">
                     <span>💡 顯示音名提示 (C / Do)</span>
                     <span id="setup-hint-status" class="px-2 py-0.5 rounded-lg bg-stone-200 text-stone-600 text-xs font-black">關</span>
                 </button>
+                <!-- Buffer 時間設定 -->
+                <div class="bg-violet-50/90 border-2 border-violet-200 rounded-2xl px-2.5 py-2 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-black text-wood">⏳ 防殘響 Buffer 時間</span>
+                        <span id="setup-buffer-val" class="text-[11px] font-black text-violet-800">0.7s</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1">
+                        <button type="button" data-buffer="400" class="buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-white border-stone-200 text-stone-600">0.4s</button>
+                        <button type="button" data-buffer="700" class="buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-violet-200 border-violet-500 text-violet-950">0.7s</button>
+                        <button type="button" data-buffer="1200" class="buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-white border-stone-200 text-stone-600">1.2s</button>
+                        <button type="button" data-buffer="2000" class="buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-white border-stone-200 text-stone-600">2.0s</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -361,7 +372,7 @@
     <!-- ========================================================= -->
     <!-- SCREEN 2: MAIN GAMEPLAY SCREEN (iPad Landscape Fit)        -->
     <!-- ========================================================= -->
-    <div id="game-screen" class="hidden relative z-10 w-full max-w-5xl h-full max-h-[760px] flex flex-col gap-2">
+    <div id="game-screen" class="hidden relative z-10 w-full max-w-5xl min-h-[calc(100vh-1.5rem)] max-h-[760px] flex flex-col gap-2 my-1 sm:my-0">
         
         <!-- Top HUD Bar -->
         <header class="storybook-card rounded-3xl px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 flex-wrap sm:flex-nowrap">
@@ -404,7 +415,7 @@
         </header>
 
         <!-- Center Stage: Conveyor Staff + Bunny Track -->
-        <main class="storybook-card rounded-[2rem] px-3 py-2 sm:px-4 flex-1 min-h-0 flex flex-col justify-between relative overflow-hidden">
+        <main class="storybook-card rounded-[2rem] px-3 py-2 sm:px-4 flex-1 min-h-[280px] flex flex-col justify-between relative overflow-hidden">
             
             <!-- Animated ✅ / ❌ Pop -->
             <div id="status-pop" class="hidden pointer-events-none absolute top-[36%] left-[24.46%] z-40 text-6xl sm:text-7xl drop-shadow-lg" style="transform: translate(-50%, -50%);">
@@ -490,7 +501,7 @@
                         </div>
                     </div>
 
-                    <!-- 2s Anti-Ring Buffer Pill -->
+                    <!-- Anti-Ring Buffer Pill -->
                     <div id="buffer-pill" class="hidden items-center gap-1.5 bg-sky-100 border-2 border-sky-300 text-sky-900 rounded-2xl px-2.5 py-1 text-xs font-black">
                         <span>⏳</span>
                         <span>準備下一粒音…</span>
@@ -512,7 +523,7 @@
     <!-- ========================================================= -->
     <!-- SCREEN 3: SUMMARY / CELEBRATION SCREEN                     -->
     <!-- ========================================================= -->
-    <div id="summary-screen" class="hidden relative z-10 w-full max-w-3xl storybook-card rounded-[2.5rem] p-6 sm:p-8 flex flex-col items-center text-center gap-5">
+    <div id="summary-screen" class="hidden relative z-10 w-full max-w-3xl storybook-card rounded-[2.5rem] p-6 sm:p-8 flex flex-col items-center text-center gap-5 my-1 sm:my-0">
         <div id="summary-top-emoji" class="text-6xl sm:text-7xl bunny-idle">🐰🥕</div>
         <div>
             <h2 class="text-3xl sm:text-4xl font-black text-wood">冒險完成！</h2>
@@ -545,7 +556,7 @@
             // 1. Constants & Note Ranges
             // ==========================================
             const HOLD_GRACE_MS = 250;     // Tolerance for piano decay / wobble
-            const ANTI_ECHO_MS = 2000;     // 2.0s buffer after correct note
+            const BUFFER_STORAGE_KEY = 'rabbitNoteGameBufferMs';
             const RHYTHM_BEATS = { whole: 4, half: 2, quarter: 1 };
 
             const VIEWBOX_W = 920;
@@ -611,6 +622,7 @@
             // ==========================================
             // 2. App State & Configuration
             // ==========================================
+            const savedBuffer = Number(localStorage.getItem(BUFFER_STORAGE_KEY));
             const config = {
                 position: 'middleC',   // 'middleC' | 'G' | 'C'
                 clefMode: 'treble',    // 'treble' | 'bass' | 'mix'
@@ -619,7 +631,8 @@
                 bpm: 70,               // Default 70 BPM (40-120)
                 gameMode: 'timed',     // 'timed' | 'endless'
                 rewardEmoji: '🥕',
-                showHint: false        // DEFAULT OFF
+                showHint: false,       // DEFAULT OFF
+                bufferMs: savedBuffer > 0 ? savedBuffer : 700
             };
 
             function getBeatDurationMs() {
@@ -647,7 +660,7 @@
                 holdLoopId: null,
                 activePianoMidi: null,
 
-                // 2s Anti-ring buffer
+                // Anti-ring buffer
                 bufferUntil: 0,
                 bufferTimeoutId: null,
 
@@ -1075,7 +1088,7 @@
             }
 
             // ==========================================
-            // 7. Hold-to-Count & 2s Anti-Ring Buffer
+            // 7. Hold-to-Count & Anti-Ring Buffer
             // ==========================================
             function showBufferCountdown() {
                 bufferPill.classList.remove('hidden');
@@ -1084,7 +1097,7 @@
                 game.bufferTimeoutId = setTimeout(() => {
                     bufferPill.classList.add('hidden');
                     bufferPill.classList.remove('flex');
-                }, ANTI_ECHO_MS);
+                }, config.bufferMs);
             }
 
             function resetHoldState(showNudge = false) {
@@ -1148,8 +1161,8 @@
                     setFeedback('✅ 答啱喇！繼續下一粒！', 'good');
                 }
 
-                // Pause mic detection for 2 seconds to avoid lingering resonance
-                game.bufferUntil = Date.now() + ANTI_ECHO_MS;
+                // Pause mic detection using configurable bufferMs
+                game.bufferUntil = Date.now() + config.bufferMs;
                 showBufferCountdown();
 
                 slideConveyorLeftOneSlot(() => {
@@ -1586,6 +1599,23 @@
                 btn.addEventListener('click', () => setBpm(Number(btn.dataset.bpm)));
             });
 
+            // Buffer Time Setting
+            const setupBufferVal = document.getElementById('setup-buffer-val');
+            function setBufferMs(ms) {
+                config.bufferMs = ms;
+                localStorage.setItem(BUFFER_STORAGE_KEY, String(ms));
+                if (setupBufferVal) setupBufferVal.textContent = `${(ms / 1000).toFixed(1)}s`;
+                document.querySelectorAll('.buffer-btn').forEach(btn => {
+                    const isMatch = Number(btn.dataset.buffer) === ms;
+                    btn.className = isMatch
+                        ? 'buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-violet-200 border-violet-500 text-violet-950'
+                        : 'buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-white border-stone-200 text-stone-600';
+                });
+            }
+            document.querySelectorAll('.buffer-btn').forEach(btn => {
+                btn.addEventListener('click', () => setBufferMs(Number(btn.dataset.buffer)));
+            });
+
             document.querySelectorAll('.pos-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     config.position = btn.dataset.position;
@@ -1698,6 +1728,7 @@
             // Initial UI Sync
             renderNoteFilterButtons(true);
             syncRewardEmojiUI();
+            setBufferMs(config.bufferMs);
         });
     </script>
 </body>
