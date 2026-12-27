@@ -370,7 +370,7 @@
     <!-- ========================================================= -->
     <!-- SCREEN 2: MAIN GAMEPLAY SCREEN (iPad Landscape Fit)        -->
     <!-- ========================================================= -->
-    <div id="game-screen" class="hidden relative z-10 w-full max-w-5xl min-h-[calc(100vh-1.5rem)] max-h-[760px] flex flex-col gap-2 my-1 sm:my-0">
+    <div id="game-screen" class="hidden relative z-10 w-full max-w-5xl flex flex-col gap-2 my-2 sm:my-0">
         
         <!-- Top HUD Bar -->
         <header class="storybook-card rounded-3xl px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 flex-wrap sm:flex-nowrap">
@@ -413,7 +413,7 @@
         </header>
 
         <!-- Center Stage: Conveyor Staff + Bunny Track -->
-        <main class="storybook-card rounded-[2rem] px-3 py-2 sm:px-4 flex-1 min-h-[280px] flex flex-col justify-between relative overflow-hidden">
+       <main class="storybook-card rounded-[2rem] px-3 py-3 sm:px-4 flex flex-col justify-between gap-2 relative overflow-hidden">
             
             <!-- Animated ✅ / ❌ Pop -->
             <div id="status-pop" class="hidden pointer-events-none absolute top-[36%] left-[24.46%] z-40 text-6xl sm:text-7xl drop-shadow-lg" style="transform: translate(-50%, -50%);">
@@ -438,8 +438,8 @@
             </div>
 
             <!-- SVG Musical Staff Conveyor -->
-            <div class="w-full flex-1 min-h-[150px] flex items-center justify-center overflow-hidden">
-                <svg id="staff-svg" viewBox="0 0 920 220" class="w-full h-full max-h-[285px]">
+            <div class="w-full min-h-[150px] sm:min-h-[180px] flex items-center justify-center overflow-hidden">
+    <svg id="staff-svg" viewBox="0 0 920 220" class="w-full h-auto max-h-[285px]">
                     <defs>
                         <clipPath id="notes-clip">
                             <rect x="135" y="0" width="775" height="360"/>
