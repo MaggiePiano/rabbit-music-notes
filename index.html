@@ -962,11 +962,13 @@
                     const stemLen = layout.isGrand ? 52 : 64;
 
                     if (item.note.ledger) {
+                        const isBassHighLedger = (item.clef === 'bass' && item.note.step > 10);
+                        const ledgerY = isBassHighLedger ? (ny + layout.spacing / 2) : ny;
                         const ledger = document.createElementNS(NS, 'line');
                         ledger.setAttribute('x1', nx - (rx + 9));
-                        ledger.setAttribute('y1', ny);
+                        ledger.setAttribute('y1', ledgerY);
                         ledger.setAttribute('x2', nx + (rx + 9));
-                        ledger.setAttribute('y2', ny);
+                        ledger.setAttribute('y2', ledgerY);
                         ledger.setAttribute('stroke', color);
                         ledger.setAttribute('stroke-width', '3.2');
                         ledger.setAttribute('stroke-linecap', 'round');
