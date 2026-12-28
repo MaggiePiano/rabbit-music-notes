@@ -100,4 +100,1703 @@
         .note-target-glow {
             transform-box: fill-box;
             transform-origin: center;
-            animation: target-glow 1.3s ease-in
+            animation: target-glow 1.3s ease-in-out infinite;
+        }
+
+        @keyframes mic-pulse {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.15); opacity: 0.25; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .mic-ring { animation: mic-pulse 1.5s infinite ease-in-out; }
+
+        @keyframes beat-pop {
+            0% { transform: translate(-50%, -50%) scale(0.75); }
+            45% { transform: translate(-50%, -50%) scale(1.16); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        .beat-pop { animation: beat-pop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confetti-fly 0.85s ease-out forwards;
+        }
+        @keyframes confetti-fly {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(var(--rot)); opacity: 0; }
+        }
+
+        .white-key {
+            cursor: pointer;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F7F3EC 100%);
+            border: 1.5px solid #E2D6C5;
+            border-bottom: 5px solid #D1C2AD;
+            border-radius: 0 0 10px 10px;
+            transition: all 0.06s ease;
+        }
+        .white-key:active, .white-key.pressed {
+            background: linear-gradient(180deg, #E8F8DC 0%, #C5EDAC 100%);
+            border-bottom-width: 2px;
+            transform: translateY(3px);
+        }
+        .black-key {
+            cursor: pointer;
+            background: linear-gradient(180deg, #564C44 0%, #312B26 100%);
+            border: 1.5px solid #221D19;
+            border-bottom: 4px solid #13100E;
+            border-radius: 0 0 8px 8px;
+            z-index: 10;
+        }
+        .black-key:active, .black-key.pressed {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.78);
+            border-radius: 999px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .conveyor-transition {
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        input[type="range"].bpm-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 10px;
+            border-radius: 999px;
+            background: #FDE68A;
+            outline: none;
+        }
+        input[type="range"].bpm-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FF7D3B;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(92, 70, 54, 0.25);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-3">
+
+    <!-- Background Clouds -->
+    <div class="cloud w-28 h-10 top-6 left-8 hidden sm:block"></div>
+    <div class="cloud w-36 h-12 top-10 right-14 hidden sm:block"></div>
+    <div class="cloud w-24 h-8 top-24 left-1/3 hidden md:block"></div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: SETUP / SETTINGS SCREEN                          -->
+    <!-- ========================================================= -->
+    <div id="setup-screen" class="relative z-10 w-full max-w-5xl storybook-card rounded-[2rem] p-3.5 sm:p-5 flex flex-col gap-3 my-1 sm:my-0">
+        
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-3xl bg-gradient-to-br from-orange-200 to-amber-300 flex items-center justify-center text-3xl shadow-sm border-2 border-white">
+                    🐰
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-wood tracking-tight">兔仔認音大冒險</h1>
+                    <p class="text-xs font-bold text-emerald-700/80">彈啱音幫兔仔向前衝，收集好多好多獎勵！ <span id="header-reward-preview">🥕</span></p>
+                </div>
+            </div>
+            <!-- Top-right Custom Reward Emoji Input -->
+            <div class="flex items-center gap-2 bg-amber-50 border-2 border-amber-200 rounded-2xl px-3 py-1.5 shadow-sm">
+                <label for="reward-emoji-input" class="text-xs font-black text-amber-800 whitespace-nowrap">獎勵圖案</label>
+                <input id="reward-emoji-input" type="text" value="🥕" maxlength="4" aria-label="獎勵圖案"
+                    class="w-11 h-9 text-center text-2xl bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-carrot cursor-text" />
+            </div>
+        </div>
+
+        <!-- Row 1: Section 1 (音域選擇) BEFORE Section 2 (譜號選擇 + 逐粒音符多選) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            
+            <!-- Section 1: 音域選擇 -->
+            <div class="lg:col-span-6 bg-emerald-50/75 border-2 border-emerald-200 rounded-3xl p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-lg">🎹</span>
+                        <h2 class="text-sm sm:text-base font-black text-wood">1. 音域選擇</h2>
+                    </div>
+                    <span class="text-[11px] font-bold text-emerald-700/80"></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" data-position="middleC" class="pos-btn btn-pill py-2.5 px-2.5 rounded-2xl border-2 text-left bg-emerald-200 border-emerald-500 text-emerald-950">
+                        <div class="font-black text-xs sm:text-sm leading-tight">Middle C position</div>
+                        <div class="text-[10px] font-bold opacity-85 mt-1">左手 F3–C4<br>右手 C4–G4</div>
+                    </button>
+                    <button type="button" data-position="G" class="pos-btn btn-pill py-2.5 px-2.5 rounded-2xl border-2 text-left bg-white border-stone-200 text-stone-500">
+                        <div class="font-black text-xs sm:text-sm leading-tight">G position</div>
+                        <div class="text-[10px] font-bold opacity-85 mt-1">低音 G3–D4<br>高音 G4–D5</div>
+                    </button>
+                    <button type="button" data-position="C" class="pos-btn btn-pill py-2.5 px-2.5 rounded-2xl border-2 text-left bg-white border-stone-200 text-stone-500">
+                        <div class="font-black text-xs sm:text-sm leading-tight">C position</div>
+                        <div class="text-[10px] font-bold opacity-85 mt-1">左手 C3–G3<br>右手 C4–G4</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section 2: 譜號選擇 + 逐粒音符多選 -->
+            <div class="lg:col-span-6 bg-orange-50/75 border-2 border-orange-200 rounded-3xl p-3 flex flex-col gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-lg">🎼</span>
+                    <h2 class="text-sm sm:text-base font-black text-wood">2. 譜號選擇</h2>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-clef="treble" class="clef-btn btn-pill py-1.5 rounded-2xl border-2 font-bold text-xs sm:text-sm bg-orange-200 border-orange-500 text-orange-950">
+                        <div class="text-xl leading-tight">𝄞</div>
+                        <div>高音譜號 Treble Clef</div>
+                    </button>
+                    <button type="button" data-clef="bass" class="clef-btn btn-pill py-1.5 rounded-2xl border-2 font-bold text-xs sm:text-sm bg-white border-stone-200 text-stone-500">
+                        <div class="text-xl leading-tight">𝄢</div>
+                        <div>低音譜號 Bass Clef</div>
+                    </button>
+                    <button type="button" data-clef="mix" class="clef-btn btn-pill py-1.5 rounded-2xl border-2 font-bold text-xs sm:text-sm bg-white border-stone-200 text-stone-500">
+                        <div class="text-xl leading-tight">🎹</div>
+                        <div>混合 Grand Staff</div>
+                    </button>
+                </div>
+                <!-- Sub-section: 逐粒音符多選 -->
+                <div class="bg-white/80 border border-orange-200/80 rounded-2xl px-2.5 py-2 flex flex-col gap-1">
+                    <div class="text-[11px] font-bold text-orange-900">逐粒音符多選（最少 1 粒）：</div>
+                    <div id="note-filter-buttons" class="flex flex-wrap gap-1.5"></div>
+                    <div id="mix-note-notice" class="hidden text-xs font-bold text-orange-900 bg-orange-100 border border-orange-300 rounded-xl px-2.5 py-1.5">
+                        混合模式會出齊晒所有音
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Section 3 (節奏), Section 4 (BPM), Section 5 (遊戲模式 + 提示 + Buffer) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            
+            <!-- Section 3: 音符節奏 -->
+            <div class="bg-amber-50/75 border-2 border-amber-200 rounded-3xl p-3 flex flex-col gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-lg">🎵</span>
+                    <h2 class="text-sm sm:text-base font-black text-wood">3. 音符節奏（可複選）</h2>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <button type="button" data-rhythm="whole" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-white border-stone-200 text-stone-400">
+                        <span class="flex items-center gap-2"><span class="text-xl leading-none"></span><span>全音符（數 1-2-3-4）</span></span>
+                        <span class="check-badge text-sm">⬜</span>
+                    </button>
+                    <button type="button" data-rhythm="half" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-white border-stone-200 text-stone-400">
+                        <span class="flex items-center gap-2"><span class="text-xl leading-none"></span><span>二分音符（數 1-2）</span></span>
+                        <span class="check-badge text-sm">⬜</span>
+                    </button>
+                    <button type="button" data-rhythm="quarter" class="rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-emerald-100 border-emerald-400 text-emerald-900">
+                        <span class="flex items-center gap-2"><span class="text-xl leading-none">♩</span><span>四分音符</span></span>
+                        <span class="check-badge text-sm">✅</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section 4: 長音數幾快？ -->
+            <div class="bg-rose-50/75 border-2 border-rose-200 rounded-3xl p-3 flex flex-col justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-lg shrink-0">🥁</span>
+                    <h2 class="text-sm sm:text-base font-black text-wood whitespace-nowrap">4. 長音數幾快？</h2>
+                </div>
+                <div class="flex items-center justify-center gap-3">
+                    <button type="button" id="bpm-minus-btn" class="btn-pill w-8 h-8 rounded-xl bg-white border-2 border-rose-300 text-rose-700 font-black text-lg flex items-center justify-center">−</button>
+                    <span id="setup-bpm-val" class="min-w-[46px] text-center text-xl font-black text-carrotDark">80</span>
+                    <button type="button" id="bpm-plus-btn" class="btn-pill w-8 h-8 rounded-xl bg-white border-2 border-rose-300 text-rose-700 font-black text-lg flex items-center justify-center">+</button>
+                </div>
+                <input type="range" id="bpm-slider" class="bpm-slider w-full" min="40" max="120" step="5" value="80">
+                <div class="flex items-center justify-between gap-1.5">
+                    <button type="button" data-bpm="60" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">60</button>
+                    <button type="button" data-bpm="80" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-rose-200 border-rose-500 text-rose-950">80</button>
+                    <button type="button" data-bpm="100" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">100</button>
+                    <button type="button" data-bpm="120" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">120</button>
+                </div>
+            </div>
+
+            <!-- Section 5: 遊戲模式 + 音名提示開關 + Buffer 時間 -->
+            <div class="bg-sky-50/75 border-2 border-sky-200 rounded-3xl p-3 flex flex-col gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-lg">⏱️</span>
+                    <h2 class="text-sm sm:text-base font-black text-wood">5. 遊戲模式</h2>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" data-mode="timed" class="mode-btn btn-pill py-2 px-2 rounded-2xl border-2 font-black text-center bg-sky-200 border-sky-500 text-sky-950">
+                        <div class="text-xs sm:text-sm">1 分鐘挑戰</div>
+                        <div class="text-[10px] font-bold opacity-80">60 秒倒數</div>
+                    </button>
+                    <button type="button" data-mode="endless" class="mode-btn btn-pill py-2 px-2 rounded-2xl border-2 font-black text-center bg-white border-stone-200 text-stone-500">
+                        <div class="text-xs sm:text-sm">無限玩</div>
+                        <div class="text-[10px] font-bold opacity-80">隨時撳「玩完」</div>
+                    </button>
+                </div>
+                <button type="button" id="setup-hint-toggle" class="btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-white border-amber-200 text-wood">
+                    <span>💡 顯示音名提示 (C / Do)</span>
+                    <span id="setup-hint-status" class="px-2 py-0.5 rounded-lg bg-stone-200 text-stone-600 text-xs font-black">關</span>
+                </button>
+                <!-- Buffer 時間設定 -->
+                <div class="bg-violet-50/90 border-2 border-violet-200 rounded-2xl px-2.5 py-2 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-black text-wood">⏳ 防殘響 Buffer 時間</span>
+                        <span id="setup-buffer-val" class="text-[11px] font-black text-violet-800">0.7s</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1">
+                        <button type="button" data-buffer="400" class="buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-white border-stone-200 text-stone-600">0.4s</button>
+                        <button type="button" data-buffer="700" class="buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-violet-200 border-violet-500 text-violet-950">0.7s</button>
+                        <button type="button" data-buffer="1200" class="buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-white border-stone-200 text-stone-600">1.2s</button>
+                        <button type="button" data-buffer="2000" class="buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-white border-stone-200 text-stone-600">2.0s</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Primary Start Button -->
+        <div class="flex items-center justify-center pt-0.5">
+            <button type="button" id="start-game-btn" class="btn-pill bg-gradient-to-b from-carrot to-carrotDark text-white font-black text-xl px-12 py-3 rounded-3xl shadow-lg border-b-[5px] border-orange-800 flex items-center gap-3">
+                <span>開始冒險！</span>
+                <span id="start-btn-emoji" class="text-2xl">🥕</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: MAIN GAMEPLAY SCREEN (iPad Landscape Fit)        -->
+    <!-- ========================================================= -->
+    <div id="game-screen" class="hidden relative z-10 w-full max-w-5xl flex flex-col gap-2 my-2 sm:my-0">
+        
+        <!-- Top HUD Bar -->
+        <header class="storybook-card rounded-3xl px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="back-to-setup-btn" class="btn-pill bg-stone-100 hover:bg-stone-200 border-2 border-stone-200 rounded-2xl px-2.5 py-1 font-bold text-xs sm:text-sm text-stone-700 flex items-center gap-1">
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">設定</span>
+                </button>
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl px-2.5 py-1 flex items-center gap-1 font-black text-xs sm:text-sm text-sky-900">
+                    <span id="timer-icon">⏰</span>
+                    <span id="timer-text">01:00</span>
+                </div>
+                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl px-2.5 py-1 font-black text-xs text-rose-800 flex items-center gap-1">
+                    <span>🥁</span>
+                    <span id="game-bpm-badge">BPM 80</span>
+                </div>
+                <div id="clef-badge" class="bg-orange-50 border-2 border-orange-200 rounded-2xl px-2.5 py-1 font-bold text-xs text-orange-800 hidden md:block">
+                    𝄞 高音
+                </div>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div id="feedback-pill" class="px-3 py-1 rounded-full font-black text-xs sm:text-sm bg-amber-100 text-amber-900 border-2 border-amber-300 truncate max-w-[180px] sm:max-w-xs transition-all">
+                準備好就彈第一粒音啦！
+            </div>
+
+            <!-- Right HUD: Score, Finish Button (in Endless), Hint Toggle -->
+            <div class="flex items-center gap-1.5">
+                <div class="bg-orange-50 border-2 border-orange-300 rounded-2xl px-2.5 py-1 flex items-center gap-1">
+                    <span id="hud-reward-emoji" class="text-lg">🥕</span>
+                    <span id="carrot-score" class="text-base sm:text-lg font-black text-carrotDark">0</span>
+                </div>
+                <button type="button" id="finish-game-btn" class="btn-pill bg-gradient-to-b from-rose-400 to-rose-500 text-white border-b-[3px] border-rose-700 rounded-2xl px-3 py-1 font-black text-xs sm:text-sm">
+                    玩完 🏁
+                </button>
+                <button type="button" id="toggle-hint-btn" title="開關音名提示" class="btn-pill bg-amber-50 border-2 border-amber-200 rounded-2xl w-8 h-8 flex items-center justify-center text-sm">
+                    💡
+                </button>
+            </div>
+        </header>
+
+        <!-- Center Stage: Conveyor Staff + Bunny Track -->
+        <main class="storybook-card rounded-[2rem] px-2.5 py-2 sm:px-4 sm:py-3 flex flex-col gap-1.5 sm:gap-2 relative overflow-hidden">
+            
+            <!-- Animated ✅ / ❌ Pop -->
+            <div id="status-pop" class="hidden pointer-events-none absolute top-[36%] left-[24.46%] z-40 text-6xl sm:text-7xl drop-shadow-lg" style="transform: translate(-50%, -50%);">
+                ✅
+            </div>
+
+            <!-- Animated Hold-to-Count Beat Bubble -->
+            <div id="beat-overlay" class="hidden absolute top-[26%] left-1/2 z-30 pointer-events-none flex flex-col items-center justify-center" style="transform: translate(-50%, -50%);">
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/95 border-4 border-amber-300 shadow-2xl flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="#FDE68A" stroke-width="10"/>
+                        <circle id="beat-ring" cx="50" cy="50" r="42" fill="none" stroke="#FF7D3B" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"/>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="beat-number" class="text-4xl sm:text-5xl font-black text-carrotDark leading-none">1</span>
+                        <span id="beat-total-lbl" class="text-[11px] font-black text-amber-700 mt-0.5">/ 4 拍</span>
+                    </div>
+                </div>
+                <div id="beat-bpm-label" class="mt-1 px-3 py-0.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 font-black text-xs shadow">
+                    Hold 實個音 (BPM 80)
+                </div>
+            </div>
+
+            <!-- SVG Musical Staff Conveyor -->
+            <div class="w-full py-1 flex items-center justify-center overflow-hidden">
+                <svg id="staff-svg" viewBox="0 0 920 220" class="w-full h-auto max-h-[285px]">
+                    <defs>
+                        <clipPath id="notes-clip">
+                            <rect x="135" y="0" width="775" height="360"/>
+                        </clipPath>
+                    </defs>
+                    <g id="staff-static-layer"></g>
+                    <g clip-path="url(#notes-clip)">
+                        <g id="notes-conveyor" class="conveyor-transition"></g>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Meadow Track with Rewards & Fixed Bunny -->
+            <div class="relative w-full h-20 sm:h-24 bg-gradient-to-b from-meadowLight to-meadow rounded-3xl border-2 border-meadowDark/30 px-2 flex items-end overflow-hidden shrink-0">
+                <div id="carrot-conveyor" class="absolute top-1 left-0 w-full h-9 pointer-events-none conveyor-transition"></div>
+
+                <!-- Fixed Bunny under Slot 0 -->
+                <div id="bunny-actor" class="absolute bottom-1 flex flex-col items-center pointer-events-none" style="left: 24.46%; transform: translateX(-50%);">
+                    <svg id="bunny-svg" viewBox="0 0 100 110" class="w-14 h-14 sm:w-16 sm:h-16 bunny-idle drop-shadow-md">
+                        <ellipse cx="36" cy="26" rx="9" ry="22" fill="#FFFFFF" stroke="#E2D6C5" stroke-width="3" transform="rotate(-8 36 26)"/>
+                        <ellipse cx="36" cy="28" rx="4.5" ry="13" fill="#FFC2D1" transform="rotate(-8 36 28)"/>
+                        <ellipse cx="64" cy="26" rx="9" ry="22" fill="#FFFFFF" stroke="#E2D6C5" stroke-width="3" transform="rotate(8 64 26)"/>
+                        <ellipse cx="64" cy="28" rx="4.5" ry="13" fill="#FFC2D1" transform="rotate(8 64 28)"/>
+                        <ellipse cx="50" cy="84" rx="22" ry="18" fill="#FFFFFF" stroke="#E2D6C5" stroke-width="3"/>
+                        <ellipse cx="38" cy="100" rx="10" ry="6" fill="#FFFFFF" stroke="#E2D6C5" stroke-width="2.5"/>
+                        <ellipse cx="62" cy="100" rx="10" ry="6" fill="#FFFFFF" stroke="#E2D6C5" stroke-width="2.5"/>
+                        <circle cx="50" cy="58" r="24" fill="#FFFFFF" stroke="#E2D6C5" stroke-width="3"/>
+                        <circle cx="41" cy="55" r="3.8" fill="#4A3B32"/>
+                        <circle cx="59" cy="55" r="3.8" fill="#4A3B32"/>
+                        <circle cx="42.2" cy="53.6" r="1.3" fill="#FFFFFF"/>
+                        <circle cx="60.2" cy="53.6" r="1.3" fill="#FFFFFF"/>
+                        <ellipse cx="33" cy="62" rx="5" ry="3.2" fill="#FFB3C6" opacity="0.7"/>
+                        <ellipse cx="67" cy="62" rx="5" ry="3.2" fill="#FFB3C6" opacity="0.7"/>
+                        <path d="M47 60 Q50 63 53 60" fill="#FF8FAB"/>
+                        <path d="M44 65 Q50 70 56 65" fill="none" stroke="#4A3B32" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Bottom Controls Strip: Mic + Buffer Pill + Hint Badge -->
+            <div class="mt-2 flex items-center justify-between gap-2 flex-wrap shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex items-center justify-center">
+                        <div id="mic-pulse-ring" class="hidden absolute inset-0 rounded-2xl bg-rose-400 mic-ring"></div>
+                        <button type="button" id="mic-btn" class="relative btn-pill bg-gradient-to-b from-emerald-400 to-emerald-500 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-md border-b-4 border-emerald-700 flex items-center gap-1.5">
+                            <span id="mic-icon" class="text-base">🎤</span>
+                            <span id="mic-label">開啟收音咪</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 bg-stone-50 border-2 border-stone-200 rounded-2xl px-2.5 py-1">
+                        <span id="mic-dot" class="w-2.5 h-2.5 rounded-full bg-stone-300"></span>
+                        <span class="text-xs font-bold text-stone-500">聽到：</span>
+                        <span id="heard-note" class="text-base font-black text-wood min-w-[34px] text-center">--</span>
+                        <div class="w-10 h-2 bg-stone-200 rounded-full overflow-hidden hidden sm:block">
+                            <div id="volume-bar" class="h-full bg-emerald-400 transition-all duration-75" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Anti-Ring Buffer Pill -->
+                    <div id="buffer-pill" class="hidden items-center gap-1.5 bg-sky-100 border-2 border-sky-300 text-sky-900 rounded-2xl px-2.5 py-1 text-xs font-black">
+                        <span>⏳</span>
+                        <span>準備下一粒音…</span>
+                    </div>
+                </div>
+
+                <div id="target-hint-badge" class="invisible px-3 py-1 rounded-2xl bg-sky-100 border-2 border-sky-200 text-sky-900 font-black text-xs sm:text-sm">
+                    目標：C4 (Do)
+                </div>
+            </div>
+        </main>
+
+        <!-- Fixed Bottom Virtual Piano Keyboard (Always C3–C5) -->
+        <section class="storybook-card rounded-3xl px-3 py-1.5 shrink-0">
+            <div id="piano-container" class="relative w-full h-20 sm:h-24 flex select-none touch-manipulation"></div>
+        </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 3: SUMMARY / CELEBRATION SCREEN                     -->
+    <!-- ========================================================= -->
+    <div id="summary-screen" class="hidden relative z-10 w-full max-w-3xl storybook-card rounded-[2.5rem] p-6 sm:p-8 flex flex-col items-center text-center gap-5 my-1 sm:my-0">
+        <div id="summary-top-emoji" class="text-6xl sm:text-7xl bunny-idle">🐰🥕</div>
+        <div>
+            <h2 class="text-3xl sm:text-4xl font-black text-wood">冒險完成！</h2>
+            <p id="summary-message" class="text-base sm:text-lg font-bold text-emerald-700 mt-1">做得好呀！</p>
+        </div>
+
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-3xl px-8 py-4 flex items-center gap-3">
+            <div class="text-2xl sm:text-3xl font-black text-carrotDark">
+                一共獲得 <span id="summary-earned">0</span> 個 <span id="summary-reward-emoji">🥕</span>！
+            </div>
+        </div>
+
+        <div id="summary-stats" class="text-sm font-bold text-stone-500"></div>
+
+        <div id="summary-tip" class="hidden text-sm font-bold text-amber-800 bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2">
+            💡 題目太難？可於設定揀選特定嘅音，集中練習！
+        </div>
+
+        <div id="summary-carrots-grid" class="flex flex-wrap justify-center gap-1.5 max-w-xl max-h-32 overflow-y-auto px-2"></div>
+
+        <div class="flex items-center justify-center gap-4 flex-wrap pt-2">
+            <button type="button" id="play-again-btn" class="btn-pill bg-gradient-to-b from-carrot to-carrotDark text-white font-black text-lg px-8 py-3.5 rounded-3xl shadow-lg border-b-4 border-orange-800">
+                再玩一次 🔄
+            </button>
+            <button type="button" id="summary-settings-btn" class="btn-pill bg-white border-2 border-stone-300 text-wood font-black text-lg px-8 py-3.5 rounded-3xl shadow-sm">
+                返回設定 ⚙️
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==========================================
+            // 1. Constants & Note Ranges
+            // ==========================================
+            const HOLD_GRACE_MS = 360;     // Tolerance for piano decay / wobble
+            const BUFFER_STORAGE_KEY = 'rabbitNoteGameBufferMs';
+            const RHYTHM_BEATS = { whole: 4, half: 2, quarter: 1 };
+
+            const VIEWBOX_W = 920;
+            const TARGET_SLOT_X = 225;
+            const SLOT_SPACING = 148;
+            const VISIBLE_AHEAD = 5;       // Display 5 upcoming notes
+
+            const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+            const SOLFEGE = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+
+            const POSITION_POOLS = {
+                middleC: {
+                    treble: [
+                        { name: 'C4', letter: 'C', octave: 4, midi: 60, step: -2, ledger: true },
+                        { name: 'D4', letter: 'D', octave: 4, midi: 62, step: -1, ledger: false },
+                        { name: 'E4', letter: 'E', octave: 4, midi: 64, step: 0,  ledger: false },
+                        { name: 'F4', letter: 'F', octave: 4, midi: 65, step: 1,  ledger: false },
+                        { name: 'G4', letter: 'G', octave: 4, midi: 67, step: 2,  ledger: false }
+                    ],
+                    bass: [
+                        { name: 'F3', letter: 'F', octave: 3, midi: 53, step: 6,  ledger: false },
+                        { name: 'G3', letter: 'G', octave: 3, midi: 55, step: 7,  ledger: false },
+                        { name: 'A3', letter: 'A', octave: 3, midi: 57, step: 8,  ledger: false },
+                        { name: 'B3', letter: 'B', octave: 3, midi: 59, step: 9,  ledger: false },
+                        { name: 'C4', letter: 'C', octave: 4, midi: 60, step: 10, ledger: true }
+                    ]
+                },
+                G: {
+                    treble: [
+                        { name: 'G4', letter: 'G', octave: 4, midi: 67, step: 2, ledger: false },
+                        { name: 'A4', letter: 'A', octave: 4, midi: 69, step: 3, ledger: false },
+                        { name: 'B4', letter: 'B', octave: 4, midi: 71, step: 4, ledger: false },
+                        { name: 'C5', letter: 'C', octave: 5, midi: 72, step: 5, ledger: false },
+                        { name: 'D5', letter: 'D', octave: 5, midi: 74, step: 6, ledger: false }
+                    ],
+                    bass: [
+                        { name: 'G3', letter: 'G', octave: 3, midi: 55, step: 7,  ledger: false },
+                        { name: 'A3', letter: 'A', octave: 3, midi: 57, step: 8,  ledger: false },
+                        { name: 'B3', letter: 'B', octave: 3, midi: 59, step: 9,  ledger: false },
+                        { name: 'C4', letter: 'C', octave: 4, midi: 60, step: 10, ledger: true },
+                        { name: 'D4', letter: 'D', octave: 4, midi: 62, step: 11, ledger: true }
+                    ]
+                },
+                C: {
+                    treble: [
+                        { name: 'C4', letter: 'C', octave: 4, midi: 60, step: -2, ledger: true },
+                        { name: 'D4', letter: 'D', octave: 4, midi: 62, step: -1, ledger: false },
+                        { name: 'E4', letter: 'E', octave: 4, midi: 64, step: 0,  ledger: false },
+                        { name: 'F4', letter: 'F', octave: 4, midi: 65, step: 1,  ledger: false },
+                        { name: 'G4', letter: 'G', octave: 4, midi: 67, step: 2,  ledger: false }
+                    ],
+                    bass: [
+                        { name: 'C3', letter: 'C', octave: 3, midi: 48, step: 3, ledger: false },
+                        { name: 'D3', letter: 'D', octave: 3, midi: 50, step: 4, ledger: false },
+                        { name: 'E3', letter: 'E', octave: 3, midi: 52, step: 5, ledger: false },
+                        { name: 'F3', letter: 'F', octave: 3, midi: 53, step: 6, ledger: false },
+                        { name: 'G3', letter: 'G', octave: 3, midi: 55, step: 7, ledger: false }
+                    ]
+                }
+            };
+
+            // ==========================================
+            // 2. App State & Configuration
+            // ==========================================
+            const savedBuffer = Number(localStorage.getItem(BUFFER_STORAGE_KEY));
+            const config = {
+                position: 'middleC',
+                clefMode: 'treble',
+                selectedNoteNames: ['C4', 'D4', 'E4', 'F4', 'G4'],
+                rhythms: ['quarter'],
+                bpm: 80,
+                gameMode: 'timed',
+                rewardEmoji: '🥕',
+                showHint: false,
+                bufferMs: savedBuffer > 0 ? savedBuffer : 700
+            };
+
+            function getBeatDurationMs() {
+                return Math.round(60000 / config.bpm);
+            }
+
+            const game = {
+                queue: [],
+                completedCount: 0,
+                earnedCount: 0,
+                isLocked: false,
+                isPlaying: false,
+                lastNoteIdx: null,
+                lastClef: null,
+
+                // Timer
+                timeLeft: 60,
+                timerIntervalId: null,
+
+                // Hold-to-count
+                holdStartTime: null,
+                holdLastValidTime: null,
+                holdLastBeat: 0,
+                holdActiveSource: null,
+                holdLoopId: null,
+                activePianoMidi: null,
+
+                // Anti-ring buffer
+                bufferUntil: 0,
+                bufferTimeoutId: null,
+
+                // Microphone & acoustic decay thresholds
+                micActive: false,
+                audioCtx: null,
+                analyser: null,
+                stream: null,
+                rafId: null,
+                micBuffer: null,
+                corrBuffer: null,
+                lastMidi: null,
+                holdFrames: 0,
+                requiredFrames: 2,
+                wrongCooldown: 0,
+                startRmsThreshold: 0.012,
+                sustainRmsThreshold: 0.003,
+                micDropSinceTime: null
+            };
+
+            // ==========================================
+            // 3. DOM References
+            // ==========================================
+            const setupScreen = document.getElementById('setup-screen');
+            const gameScreen = document.getElementById('game-screen');
+            const summaryScreen = document.getElementById('summary-screen');
+
+            const staffSvg = document.getElementById('staff-svg');
+            const staffStaticLayer = document.getElementById('staff-static-layer');
+            const notesConveyor = document.getElementById('notes-conveyor');
+            const carrotConveyor = document.getElementById('carrot-conveyor');
+            const bunnyActor = document.getElementById('bunny-actor');
+            const bunnySvg = document.getElementById('bunny-svg');
+            const statusPop = document.getElementById('status-pop');
+
+            const feedbackPill = document.getElementById('feedback-pill');
+            const carrotScoreEl = document.getElementById('carrot-score');
+            const timerIconEl = document.getElementById('timer-icon');
+            const timerTextEl = document.getElementById('timer-text');
+            const gameBpmBadge = document.getElementById('game-bpm-badge');
+            const clefBadgeEl = document.getElementById('clef-badge');
+            const finishGameBtn = document.getElementById('finish-game-btn');
+            const targetHintBadge = document.getElementById('target-hint-badge');
+            const pianoContainer = document.getElementById('piano-container');
+            const bufferPill = document.getElementById('buffer-pill');
+
+            const micBtn = document.getElementById('mic-btn');
+            const micIcon = document.getElementById('mic-icon');
+            const micLabel = document.getElementById('mic-label');
+            const micPulseRing = document.getElementById('mic-pulse-ring');
+            const micDot = document.getElementById('mic-dot');
+            const heardNoteEl = document.getElementById('heard-note');
+            const volumeBar = document.getElementById('volume-bar');
+
+            const beatOverlay = document.getElementById('beat-overlay');
+            const beatRing = document.getElementById('beat-ring');
+            const beatNumberEl = document.getElementById('beat-number');
+            const beatTotalLbl = document.getElementById('beat-total-lbl');
+            const beatBpmLabel = document.getElementById('beat-bpm-label');
+            const BEAT_RING_CIRCUM = 2 * Math.PI * 42;
+
+            // ==========================================
+            // 4. Question Generator (Step / Skip / Repeat)
+            // ==========================================
+            function createNextQuestion() {
+                let clef = config.clefMode;
+                if (config.clefMode === 'mix') {
+                    if (!game.lastClef) {
+                        clef = 'treble';
+                    } else {
+                        clef = Math.random() < 0.55 ? (game.lastClef === 'treble' ? 'bass' : 'treble') : game.lastClef;
+                    }
+                }
+
+                const fullPool = POSITION_POOLS[config.position][clef];
+                const pool = (config.clefMode === 'mix')
+                    ? fullPool
+                    : fullPool.filter(n => config.selectedNoteNames.includes(n.name));
+                const activePool = pool.length > 0 ? pool : fullPool;
+
+                let idx = game.lastNoteIdx;
+                if (idx === null || game.lastClef !== clef || idx >= activePool.length) {
+                    idx = Math.floor(Math.random() * activePool.length);
+                } else {
+                    const candidates = [];
+                    [-2, -1, 0, 1, 2].forEach(delta => {
+                        const nextIdx = idx + delta;
+                        if (nextIdx >= 0 && nextIdx < activePool.length) {
+                            candidates.push(delta);
+                            if (delta !== 0) candidates.push(delta);
+                        }
+                    });
+                    idx = candidates.length > 0
+                        ? idx + candidates[Math.floor(Math.random() * candidates.length)]
+                        : Math.floor(Math.random() * activePool.length);
+                }
+
+                game.lastClef = clef;
+                game.lastNoteIdx = idx;
+                const rhythm = config.rhythms[Math.floor(Math.random() * config.rhythms.length)];
+
+                return {
+                    clef,
+                    note: activePool[idx],
+                    rhythm,
+                    lostOnWrong: false
+                };
+            }
+
+            function ensureQueueFilled() {
+                while (game.queue.length < VISIBLE_AHEAD) {
+                    game.queue.push(createNextQuestion());
+                }
+            }
+
+            // ==========================================
+            // 5. Render Staff (Single or Grand Staff)
+            // ==========================================
+            const NS = 'http://www.w3.org/2000/svg';
+
+            function getStaffLayout() {
+                if (config.clefMode === 'mix') {
+                    return {
+                        isGrand: true,
+                        viewBoxH: 350,
+                        spacing: 22,
+                        trebleBottomY: 132,
+                        bassBottomY: 298
+                    };
+                }
+                return {
+                    isGrand: false,
+                    viewBoxH: 220,
+                    spacing: 26,
+                    trebleBottomY: 162,
+                    bassBottomY: 162
+                };
+            }
+
+            function drawFiveLines(leftX, rightX, bottomY, spacing) {
+                for (let i = 0; i < 5; i++) {
+                    const y = bottomY - i * spacing;
+                    const line = document.createElementNS(NS, 'line');
+                    line.setAttribute('x1', leftX);
+                    line.setAttribute('y1', y);
+                    line.setAttribute('x2', rightX);
+                    line.setAttribute('y2', y);
+                    line.setAttribute('stroke', '#756352');
+                    line.setAttribute('stroke-width', '2.8');
+                    line.setAttribute('stroke-linecap', 'round');
+                    staffStaticLayer.appendChild(line);
+                }
+            }
+
+            function renderStaticStaff(layout) {
+                staffSvg.setAttribute('viewBox', `0 0 ${VIEWBOX_W} ${layout.viewBoxH}`);
+                staffStaticLayer.innerHTML = '';
+                const leftX = 34;
+                const rightX = 895;
+
+                if (layout.isGrand) {
+                    const topY = layout.trebleBottomY - 4 * layout.spacing;
+                    const bottomY = layout.bassBottomY;
+
+                    drawFiveLines(leftX, rightX, layout.trebleBottomY, layout.spacing);
+                    drawFiveLines(leftX, rightX, layout.bassBottomY, layout.spacing);
+
+                    [leftX, rightX].forEach(bx => {
+                        const bar = document.createElementNS(NS, 'line');
+                        bar.setAttribute('x1', bx);
+                        bar.setAttribute('y1', topY);
+                        bar.setAttribute('x2', bx);
+                        bar.setAttribute('y2', bottomY);
+                        bar.setAttribute('stroke', '#756352');
+                        bar.setAttribute('stroke-width', '4');
+                        staffStaticLayer.appendChild(bar);
+                    });
+
+                    const midY = (topY + bottomY) / 2;
+                    const brace = document.createElementNS(NS, 'path');
+                    brace.setAttribute('d', `M ${leftX - 4} ${topY} C ${leftX - 24} ${topY + 24}, ${leftX - 8} ${midY - 18}, ${leftX - 24} ${midY} C ${leftX - 8} ${midY + 18}, ${leftX - 24} ${bottomY - 24}, ${leftX - 4} ${bottomY}`);
+                    brace.setAttribute('fill', 'none');
+                    brace.setAttribute('stroke', '#5C4636');
+                    brace.setAttribute('stroke-width', '4.5');
+                    brace.setAttribute('stroke-linecap', 'round');
+                    staffStaticLayer.appendChild(brace);
+
+                    const targetZone = document.createElementNS(NS, 'rect');
+                    targetZone.setAttribute('x', TARGET_SLOT_X - 40);
+                    targetZone.setAttribute('y', topY - 24);
+                    targetZone.setAttribute('width', '80');
+                    targetZone.setAttribute('height', bottomY - topY + 62);
+                    targetZone.setAttribute('rx', '24');
+                    targetZone.setAttribute('fill', '#FFF3B0');
+                    targetZone.setAttribute('opacity', '0.45');
+                    staffStaticLayer.appendChild(targetZone);
+
+                    const tClef = document.createElementNS(NS, 'text');
+                    tClef.setAttribute('x', '50');
+                    tClef.setAttribute('y', layout.trebleBottomY + 10);
+                    tClef.setAttribute('font-size', '118');
+                    tClef.setAttribute('font-family', 'serif');
+                    tClef.setAttribute('fill', '#5C4636');
+                    tClef.textContent = '𝄞';
+                    staffStaticLayer.appendChild(tClef);
+
+                    const bClef = document.createElementNS(NS, 'text');
+                    bClef.setAttribute('x', '48');
+                    bClef.setAttribute('y', layout.bassBottomY - 10);
+                    bClef.setAttribute('font-size', '94');
+                    bClef.setAttribute('font-family', 'serif');
+                    bClef.setAttribute('fill', '#5C4636');
+                    bClef.textContent = '𝄢';
+                    staffStaticLayer.appendChild(bClef);
+
+                    clefBadgeEl.textContent = '🎹 雙行大譜表';
+                } else {
+                    const bottomY = layout.trebleBottomY;
+                    const activeClef = config.clefMode;
+                    drawFiveLines(leftX, rightX, bottomY, layout.spacing);
+
+                    [leftX, rightX].forEach(bx => {
+                        const bar = document.createElementNS(NS, 'line');
+                        bar.setAttribute('x1', bx);
+                        bar.setAttribute('y1', bottomY - 4 * layout.spacing);
+                        bar.setAttribute('x2', bx);
+                        bar.setAttribute('y2', bottomY);
+                        bar.setAttribute('stroke', '#756352');
+                        bar.setAttribute('stroke-width', '4');
+                        staffStaticLayer.appendChild(bar);
+                    });
+
+                    const targetZone = document.createElementNS(NS, 'rect');
+                    targetZone.setAttribute('x', TARGET_SLOT_X - 42);
+                    targetZone.setAttribute('y', bottomY - 4 * layout.spacing - 32);
+                    targetZone.setAttribute('width', '84');
+                    targetZone.setAttribute('height', 4 * layout.spacing + 86);
+                    targetZone.setAttribute('rx', '26');
+                    targetZone.setAttribute('fill', '#FFF3B0');
+                    targetZone.setAttribute('opacity', '0.45');
+                    staffStaticLayer.appendChild(targetZone);
+
+                    const clefEl = document.createElementNS(NS, 'text');
+                    clefEl.setAttribute('x', activeClef === 'treble' ? '48' : '46');
+                    clefEl.setAttribute('y', activeClef === 'treble' ? bottomY + 12 : bottomY - 12);
+                    clefEl.setAttribute('font-size', activeClef === 'treble' ? '144' : '112');
+                    clefEl.setAttribute('font-family', 'serif');
+                    clefEl.setAttribute('fill', '#5C4636');
+                    clefEl.textContent = activeClef === 'treble' ? '𝄞' : '𝄢';
+                    staffStaticLayer.appendChild(clefEl);
+
+                    clefBadgeEl.textContent = activeClef === 'treble' ? '𝄞 高音' : '𝄢 低音';
+                }
+            }
+
+            function renderConveyor() {
+                ensureQueueFilled();
+                const layout = getStaffLayout();
+                renderStaticStaff(layout);
+
+                const currQ = game.queue[0];
+                if (config.showHint && currQ) {
+                    const reqBeats = RHYTHM_BEATS[currQ.rhythm];
+                    const holdTxt = reqBeats > 1 ? ` · 數 ${reqBeats} 拍` : '';
+                    const handTxt = layout.isGrand ? (currQ.clef === 'treble' ? '右手 ' : '左手 ') : '';
+                    targetHintBadge.classList.remove('invisible');
+                    targetHintBadge.textContent = `目標：${handTxt}${currQ.note.name} (${SOLFEGE[currQ.note.letter]})${holdTxt}`;
+                } else {
+                    targetHintBadge.classList.add('invisible');
+                }
+
+                notesConveyor.classList.remove('conveyor-transition');
+                notesConveyor.style.transform = 'translateX(0px)';
+                notesConveyor.innerHTML = '';
+
+                carrotConveyor.classList.remove('conveyor-transition');
+                carrotConveyor.style.transform = 'translateX(0%)';
+                carrotConveyor.innerHTML = '';
+
+                game.queue.forEach((item, i) => {
+                    const nx = TARGET_SLOT_X + i * SLOT_SPACING;
+                    const baseY = (layout.isGrand && item.clef === 'bass') ? layout.bassBottomY : layout.trebleBottomY;
+                    const ny = baseY - item.note.step * (layout.spacing / 2);
+                    const isTarget = (i === 0);
+
+                    const g = document.createElementNS(NS, 'g');
+                    g.dataset.slot = i;
+
+                    if (isTarget) {
+                        const glow = document.createElementNS(NS, 'circle');
+                        glow.setAttribute('cx', nx);
+                        glow.setAttribute('cy', ny);
+                        glow.setAttribute('r', layout.isGrand ? '28' : '34');
+                        glow.setAttribute('fill', '#FFE066');
+                        glow.setAttribute('class', 'note-target-glow');
+                        g.appendChild(glow);
+                    }
+
+                    const color = isTarget ? '#FF6B2B' : '#5C4636';
+                    const rx = layout.isGrand ? 15 : 18;
+                    const ry = layout.isGrand ? 11 : 13;
+                    const stemLen = layout.isGrand ? 52 : 64;
+
+                    if (item.note.ledger) {
+                        const isBassHighLedger = (item.clef === 'bass' && item.note.step > 10);
+                        const ledgerY = isBassHighLedger ? (ny + layout.spacing / 2) : ny;
+                        const ledger = document.createElementNS(NS, 'line');
+                        ledger.setAttribute('x1', nx - (rx + 9));
+                        ledger.setAttribute('y1', ledgerY);
+                        ledger.setAttribute('x2', nx + (rx + 9));
+                        ledger.setAttribute('y2', ledgerY);
+                        ledger.setAttribute('stroke', color);
+                        ledger.setAttribute('stroke-width', '3.2');
+                        ledger.setAttribute('stroke-linecap', 'round');
+                        g.appendChild(ledger);
+                    }
+
+                    const head = document.createElementNS(NS, 'ellipse');
+                    head.setAttribute('cx', nx);
+                    head.setAttribute('cy', ny);
+                    head.setAttribute('rx', rx);
+                    head.setAttribute('ry', ry);
+                    head.setAttribute('transform', `rotate(-16 ${nx} ${ny})`);
+                    if (item.rhythm === 'quarter') {
+                        head.setAttribute('fill', color);
+                    } else {
+                        head.setAttribute('fill', '#FFFFFF');
+                        head.setAttribute('stroke', color);
+                        head.setAttribute('stroke-width', '3.8');
+                    }
+                    g.appendChild(head);
+
+                    if (item.rhythm === 'half' || item.rhythm === 'quarter') {
+                        const stemUp = item.note.step < 4;
+                        const stemX = stemUp ? nx + (rx - 2) : nx - (rx - 2);
+                        const stemY2 = stemUp ? ny - stemLen : ny + stemLen;
+                        const stem = document.createElementNS(NS, 'line');
+                        stem.setAttribute('x1', stemX);
+                        stem.setAttribute('y1', ny);
+                        stem.setAttribute('x2', stemX);
+                        stem.setAttribute('y2', stemY2);
+                        stem.setAttribute('stroke', color);
+                        stem.setAttribute('stroke-width', '3.6');
+                        stem.setAttribute('stroke-linecap', 'round');
+                        g.appendChild(stem);
+                    }
+
+                    if (config.showHint) {
+                        const lbl = document.createElementNS(NS, 'text');
+                        lbl.setAttribute('x', nx);
+                        lbl.setAttribute('y', layout.isGrand ? baseY + 34 : baseY + 46);
+                        lbl.setAttribute('text-anchor', 'middle');
+                        lbl.setAttribute('font-size', layout.isGrand ? '15' : '18');
+                        lbl.setAttribute('font-weight', '800');
+                        lbl.setAttribute('fill', isTarget ? '#E05A1B' : '#9C8C7E');
+                        lbl.textContent = item.note.letter;
+                        g.appendChild(lbl);
+                    }
+
+                    notesConveyor.appendChild(g);
+
+                    const carrotEl = document.createElement('div');
+                    carrotEl.className = 'absolute top-0 flex items-center justify-center text-2xl sm:text-3xl select-none';
+                    carrotEl.style.left = `${(nx / VIEWBOX_W) * 100}%`;
+                    carrotEl.style.transform = 'translateX(-50%)';
+                    carrotEl.dataset.slot = i;
+                    carrotEl.textContent = item.lostOnWrong ? '💨' : config.rewardEmoji;
+                    if (isTarget && !item.lostOnWrong) {
+                        carrotEl.className += ' drop-shadow scale-110';
+                    }
+                    carrotConveyor.appendChild(carrotEl);
+                });
+            }
+
+            function slideConveyorLeftOneSlot(onDone) {
+                notesConveyor.classList.add('conveyor-transition');
+                notesConveyor.style.transform = `translateX(-${SLOT_SPACING}px)`;
+
+                carrotConveyor.classList.add('conveyor-transition');
+                const pctShift = (SLOT_SPACING / VIEWBOX_W) * 100;
+                carrotConveyor.style.transform = `translateX(-${pctShift}%)`;
+
+                setTimeout(() => {
+                    game.queue.shift();
+                    ensureQueueFilled();
+                    renderConveyor();
+                    if (onDone) onDone();
+                }, 380);
+            }
+
+            // ==========================================
+            // 6. Visual Feedback (NO sound effects!)
+            // ==========================================
+            function showStatusIcon(icon) {
+                statusPop.textContent = icon;
+                statusPop.classList.remove('hidden', 'status-pop-anim');
+                void statusPop.offsetWidth;
+                statusPop.classList.add('status-pop-anim');
+            }
+
+            function setFeedback(text, type = 'normal') {
+                feedbackPill.textContent = text;
+                feedbackPill.className = 'px-3 py-1 rounded-full font-black text-xs sm:text-sm border-2 truncate max-w-[180px] sm:max-w-xs transition-all ';
+                if (type === 'good') {
+                    feedbackPill.className += 'bg-emerald-100 text-emerald-800 border-emerald-400';
+                } else if (type === 'warn') {
+                    feedbackPill.className += 'bg-rose-100 text-rose-800 border-rose-400';
+                } else {
+                    feedbackPill.className += 'bg-amber-100 text-amber-900 border-amber-300';
+                }
+            }
+
+            function spawnConfettiAtBunny() {
+                const rect = bunnyActor.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + 10;
+                const icons = [config.rewardEmoji, '⭐', '✨', '🎉', '✅'];
+                for (let i = 0; i < 10; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'confetti text-2xl';
+                    el.textContent = icons[Math.floor(Math.random() * icons.length)];
+                    const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+                    const dist = 48 + Math.random() * 76;
+                    el.style.left = `${cx}px`;
+                    el.style.top = `${cy}px`;
+                    el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+                    el.style.setProperty('--dy', `${Math.sin(angle) * dist - 40}px`);
+                    el.style.setProperty('--rot', `${(Math.random() - 0.5) * 320}deg`);
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 860);
+                }
+            }
+
+            // ==========================================
+            // 7. Hold-to-Count & Anti-Ring Buffer
+            // ==========================================
+            function showBufferCountdown() {
+                bufferPill.classList.remove('hidden');
+                bufferPill.classList.add('flex');
+                if (game.bufferTimeoutId) clearTimeout(game.bufferTimeoutId);
+                game.bufferTimeoutId = setTimeout(() => {
+                    bufferPill.classList.add('hidden');
+                    bufferPill.classList.remove('flex');
+                }, config.bufferMs);
+            }
+
+            function resetHoldState(showNudge = false) {
+                if (game.holdLoopId) {
+                    cancelAnimationFrame(game.holdLoopId);
+                    game.holdLoopId = null;
+                }
+                const wasHolding = game.holdStartTime !== null;
+                game.holdStartTime = null;
+                game.holdLastValidTime = null;
+                game.holdLastBeat = 0;
+                game.holdActiveSource = null;
+
+                beatOverlay.classList.add('hidden');
+                beatRing.style.strokeDashoffset = `${BEAT_RING_CIRCUM}`;
+
+                if (showNudge && wasHolding && !game.isLocked && game.isPlaying) {
+                    setFeedback('差少少，hold 實啲～', 'warn');
+                }
+            }
+
+            function updateHoldVisual(elapsedMs, reqBeats) {
+                const beatMs = getBeatDurationMs();
+                const totalMs = reqBeats * beatMs;
+                const progress = Math.min(1, elapsedMs / totalMs);
+                const currentBeat = Math.min(reqBeats, Math.floor(elapsedMs / beatMs) + 1);
+
+                beatOverlay.classList.remove('hidden');
+                beatTotalLbl.textContent = `/ ${reqBeats} 拍`;
+                beatBpmLabel.textContent = `Hold 實個音 (BPM ${config.bpm})`;
+                beatRing.style.strokeDashoffset = `${BEAT_RING_CIRCUM * (1 - progress)}`;
+
+                if (currentBeat !== game.holdLastBeat) {
+                    game.holdLastBeat = currentBeat;
+                    beatNumberEl.textContent = currentBeat;
+                    beatOverlay.classList.remove('beat-pop');
+                    void beatOverlay.offsetWidth;
+                    beatOverlay.classList.add('beat-pop');
+                    setFeedback(`數緊第 ${currentBeat} 拍，繼續 hold 實～`, 'good');
+                }
+            }
+
+            function completeCurrentNote() {
+                const currQ = game.queue[0];
+                if (!currQ || !game.isPlaying) return;
+                resetHoldState(false);
+
+                game.isLocked = true;
+                game.completedCount++;
+
+                showStatusIcon('✅');
+                bunnySvg.classList.remove('bunny-idle', 'bunny-sad');
+                bunnySvg.classList.add('bunny-hop');
+
+                if (!currQ.lostOnWrong) {
+                    game.earnedCount++;
+                    carrotScoreEl.textContent = game.earnedCount;
+                    setFeedback(`好叻呀！攞到 ${config.rewardEmoji}！`, 'good');
+                    spawnConfettiAtBunny();
+                } else {
+                    setFeedback('✅ 答啱喇！繼續下一粒！', 'good');
+                }
+
+                game.bufferUntil = Date.now() + config.bufferMs;
+                showBufferCountdown();
+
+                slideConveyorLeftOneSlot(() => {
+                    bunnySvg.classList.remove('bunny-hop');
+                    bunnySvg.classList.add('bunny-idle');
+                    game.isLocked = false;
+                    game.lastMidi = null;
+                    game.holdFrames = 0;
+                    game.micDropSinceTime = null;
+                });
+            }
+
+            function holdLoop() {
+                if (!game.isPlaying || game.isLocked || game.holdStartTime === null) return;
+                const currQ = game.queue[0];
+                if (!currQ) return;
+                const reqBeats = RHYTHM_BEATS[currQ.rhythm];
+                const beatMs = getBeatDurationMs();
+                const now = performance.now();
+
+                if (game.holdActiveSource === 'piano' && game.activePianoMidi === currQ.note.midi) {
+                    game.holdLastValidTime = now;
+                }
+
+                if (now - game.holdLastValidTime > HOLD_GRACE_MS) {
+                    resetHoldState(true);
+                    return;
+                }
+
+                const elapsed = now - game.holdStartTime;
+                updateHoldVisual(elapsed, reqBeats);
+
+                if (elapsed >= reqBeats * beatMs) {
+                    completeCurrentNote();
+                    return;
+                }
+                game.holdLoopId = requestAnimationFrame(holdLoop);
+            }
+
+            function handlePlayedMidi(midi, source = 'mic') {
+                if (!game.isPlaying || game.isLocked || !game.queue.length) return;
+                if (source === 'mic' && Date.now() < game.bufferUntil) return;
+
+                const currQ = game.queue[0];
+                const reqBeats = RHYTHM_BEATS[currQ.rhythm];
+
+                if (midi === currQ.note.midi) {
+                    if (reqBeats === 1) {
+                        completeCurrentNote();
+                        return;
+                    }
+                    const now = performance.now();
+                    game.holdLastValidTime = now;
+                    if (game.holdStartTime === null) {
+                        game.holdStartTime = now;
+                        game.holdActiveSource = source;
+                        game.holdLastBeat = 0;
+                        updateHoldVisual(0, reqBeats);
+                        game.holdLoopId = requestAnimationFrame(holdLoop);
+                    }
+                } else {
+                    if (game.holdStartTime !== null) {
+                        resetHoldState(false);
+                    }
+                    const now = Date.now();
+                    if (source === 'piano' || now - game.wrongCooldown > 800) {
+                        game.wrongCooldown = now;
+                        showStatusIcon('❌');
+                        const direction = midi > currQ.note.midi ? '高咗少少 ↓' : '低咗少少 ↑';
+
+                        if (!currQ.lostOnWrong) {
+                            currQ.lostOnWrong = true;
+                            setFeedback(`❌ ${config.rewardEmoji} 拜拜～${direction}`, 'warn');
+                            const cEl = carrotConveyor.querySelector('[data-slot="0"]');
+                            if (cEl) cEl.classList.add('carrot-byebye');
+                        } else {
+                            setFeedback(`❌ ${direction}`, 'warn');
+                        }
+
+                        bunnySvg.classList.remove('bunny-sad');
+                        void bunnySvg.offsetWidth;
+                        bunnySvg.classList.add('bunny-sad');
+                    }
+                }
+            }
+
+            // ==========================================
+            // 8. Fixed Bottom Virtual Piano (C3–C5)
+            // ==========================================
+            function buildFixedPiano() {
+                pianoContainer.innerHTML = '';
+                const whiteKeys = [];
+                for (let m = 48; m <= 72; m++) {
+                    const name = NOTE_NAMES[m % 12];
+                    if (!name.includes('#')) {
+                        const oct = Math.floor(m / 12) - 1;
+                        whiteKeys.push({ l: name, oct, midi: m });
+                    }
+                }
+
+                whiteKeys.forEach((wk) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'white-key flex-1 h-full flex flex-col items-center justify-end pb-1.5 focus:outline-none';
+                    const isC = wk.l === 'C';
+                    btn.innerHTML = `<span class="text-[10px] sm:text-xs font-black ${isC ? 'text-carrotDark' : 'text-stone-400'}">${isC ? wk.l + wk.oct : wk.l}</span>`;
+
+                    const pressKey = (e) => {
+                        e.preventDefault();
+                        if (game.activePianoMidi === wk.midi) return;
+                        btn.classList.add('pressed');
+                        game.activePianoMidi = wk.midi;
+                        handlePlayedMidi(wk.midi, 'piano');
+                    };
+
+                    const releaseKey = () => {
+                        btn.classList.remove('pressed');
+                        if (game.activePianoMidi === wk.midi) {
+                            game.activePianoMidi = null;
+                            if (game.holdActiveSource === 'piano' && game.holdStartTime !== null) {
+                                resetHoldState(true);
+                            }
+                        }
+                    };
+
+                    btn.addEventListener('pointerdown', pressKey);
+                    btn.addEventListener('pointerup', releaseKey);
+                    btn.addEventListener('pointerleave', releaseKey);
+                    btn.addEventListener('pointercancel', releaseKey);
+                    pianoContainer.appendChild(btn);
+                });
+
+                for (let i = 0; i < whiteKeys.length - 1; i++) {
+                    if (whiteKeys[i + 1].midi - whiteKeys[i].midi === 2) {
+                        const blackMidi = whiteKeys[i].midi + 1;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'black-key absolute top-0 h-[56%] focus:outline-none';
+                        const leftPct = ((i + 0.68) / whiteKeys.length) * 100;
+                        const widthPct = (0.58 / whiteKeys.length) * 100;
+                        btn.style.left = `${leftPct}%`;
+                        btn.style.width = `${widthPct}%`;
+
+                        const pressBlack = (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            btn.classList.add('pressed');
+                            handlePlayedMidi(blackMidi, 'piano');
+                        };
+                        const releaseBlack = () => btn.classList.remove('pressed');
+
+                        btn.addEventListener('pointerdown', pressBlack);
+                        btn.addEventListener('pointerup', releaseBlack);
+                        btn.addEventListener('pointerleave', releaseBlack);
+                        btn.addEventListener('pointercancel', releaseBlack);
+                        pianoContainer.appendChild(btn);
+                    }
+                }
+            }
+
+            // ==========================================
+            // 9. Microphone Pitch Detection (Autocorrelation)
+            // ==========================================
+            function autoCorrelate(buf, sampleRate, minRms = 0.003) {
+                const rawLen = buf.length;
+                let rms = 0;
+                for (let i = 0; i < rawLen; i++) {
+                    const v = buf[i];
+                    rms += v * v;
+                }
+                rms = Math.sqrt(rms / rawLen);
+                if (rms < minRms) return -1;
+
+                let r1 = 0;
+                let r2 = rawLen - 1;
+                const thres = 0.15;
+                for (let i = 0; i < rawLen / 2; i++) {
+                    if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+                }
+                for (let i = 1; i < rawLen / 2; i++) {
+                    if (Math.abs(buf[rawLen - i]) < thres) { r2 = rawLen - i; break; }
+                }
+                const size = r2 - r1;
+                if (size < 32) return -1;
+
+                if (!game.corrBuffer || game.corrBuffer.length < size) {
+                    game.corrBuffer = new Float32Array(size);
+                }
+                const c = game.corrBuffer;
+                for (let i = 0; i < size; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < size - i; j++) {
+                        sum += buf[r1 + j] * buf[r1 + j + i];
+                    }
+                    c[i] = sum;
+                }
+
+                let d = 0;
+                while (d + 1 < size && c[d] > c[d + 1]) d++;
+                let maxval = -1;
+                let maxpos = -1;
+                for (let i = d; i < size; i++) {
+                    if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+                }
+                if (maxpos <= 0 || maxpos >= size - 1) return -1;
+
+                let T0 = maxpos;
+                const x1 = c[T0 - 1];
+                const x2 = c[T0];
+                const x3 = c[T0 + 1];
+                const a = (x1 + x3 - 2 * x2) / 2;
+                const b = (x3 - x1) / 2;
+                if (a) T0 -= b / (2 * a);
+                return sampleRate / T0;
+            }
+
+            function freqToMidi(freq) {
+                return Math.round(12 * Math.log2(freq / 440) + 69);
+            }
+
+            function updateMicLoop() {
+                if (!game.micActive || !game.analyser) return;
+                if (!game.micBuffer || game.micBuffer.length !== game.analyser.fftSize) {
+                    game.micBuffer = new Float32Array(game.analyser.fftSize);
+                }
+                const buffer = game.micBuffer;
+                game.analyser.getFloatTimeDomainData(buffer);
+
+                let sum = 0;
+                for (let i = 0; i < buffer.length; i++) sum += buffer[i] * buffer[i];
+                const rms = Math.sqrt(sum / buffer.length);
+                volumeBar.style.width = `${Math.min(100, rms * 650)}%`;
+
+                const now = performance.now();
+                const currQ = game.queue[0];
+                const isHoldingTarget = (
+                    game.holdStartTime !== null &&
+                    game.holdActiveSource === 'mic' &&
+                    currQ &&
+                    !game.isLocked
+                );
+
+                const effectiveMinRms = isHoldingTarget ? game.sustainRmsThreshold : game.startRmsThreshold;
+                const freq = rms >= effectiveMinRms ? autoCorrelate(buffer, game.audioCtx.sampleRate, effectiveMinRms) : -1;
+
+                if (freq > 80 && freq < 1100) {
+                    const midi = freqToMidi(freq);
+                    const name = NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
+                    heardNoteEl.textContent = name;
+                    micDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                    game.micDropSinceTime = null;
+
+                    if (isHoldingTarget && midi === currQ.note.midi) {
+                        game.holdLastValidTime = now;
+                    }
+
+                    if (midi === game.lastMidi) {
+                        game.holdFrames++;
+                        if (game.holdFrames >= game.requiredFrames) {
+                            handlePlayedMidi(midi, 'mic');
+                        }
+                    } else {
+                        game.lastMidi = midi;
+                        game.holdFrames = 1;
+                    }
+                } else {
+                    // During long-note sustain, keep hold alive while volume stays above sustain threshold
+                    if (isHoldingTarget && rms >= game.sustainRmsThreshold) {
+                        game.holdLastValidTime = now;
+                        game.micDropSinceTime = null;
+                        micDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                    } else {
+                        micDot.className = 'w-2.5 h-2.5 rounded-full bg-stone-300';
+                        if (game.micDropSinceTime === null) {
+                            game.micDropSinceTime = now;
+                        }
+                        if (now - game.micDropSinceTime > HOLD_GRACE_MS) {
+                            game.lastMidi = null;
+                            game.holdFrames = 0;
+                        }
+                    }
+                }
+                game.rafId = requestAnimationFrame(updateMicLoop);
+            }
+
+            async function startMic() {
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+                    });
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    game.audioCtx = new AudioCtx();
+                    const source = game.audioCtx.createMediaStreamSource(stream);
+                    game.analyser = game.audioCtx.createAnalyser();
+                    game.analyser.fftSize = 2048;
+                    game.micBuffer = new Float32Array(game.analyser.fftSize);
+                    source.connect(game.analyser);
+                    game.stream = stream;
+                    game.micActive = true;
+                    game.micDropSinceTime = null;
+
+                    micBtn.className = 'relative btn-pill bg-gradient-to-b from-rose-400 to-rose-500 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-md border-b-4 border-rose-700 flex items-center gap-1.5';
+                    micIcon.textContent = '⏹️';
+                    micLabel.textContent = '收音中';
+                    micPulseRing.classList.remove('hidden');
+                    updateMicLoop();
+                } catch (err) {
+                    setFeedback('未開收音咪，可以用底部琴鍵試玩！', 'normal');
+                }
+            }
+
+            function stopMic() {
+                game.micActive = false;
+                game.micDropSinceTime = null;
+                if (game.rafId) { cancelAnimationFrame(game.rafId); game.rafId = null; }
+                if (game.stream) { game.stream.getTracks().forEach(t => t.stop()); game.stream = null; }
+                if (game.audioCtx) { game.audioCtx.close().catch(() => {}); game.audioCtx = null; }
+                micBtn.className = 'relative btn-pill bg-gradient-to-b from-emerald-400 to-emerald-500 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-md border-b-4 border-emerald-700 flex items-center gap-1.5';
+                micIcon.textContent = '🎤';
+                micLabel.textContent = '開啟收音咪';
+                micPulseRing.classList.add('hidden');
+                micDot.className = 'w-2.5 h-2.5 rounded-full bg-stone-300';
+                heardNoteEl.textContent = '--';
+                volumeBar.style.width = '0%';
+            }
+
+            function toggleMic() {
+                if (game.micActive) stopMic();
+                else startMic();
+            }
+
+            // ==========================================
+            // 10. Timer & Summary Screen
+            // ==========================================
+            function formatTime(sec) {
+                const m = Math.floor(sec / 60);
+                const s = sec % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function stopTimer() {
+                if (game.timerIntervalId) {
+                    clearInterval(game.timerIntervalId);
+                    game.timerIntervalId = null;
+                }
+            }
+
+            function startTimer() {
+                stopTimer();
+                if (config.gameMode === 'timed') {
+                    game.timeLeft = 60;
+                    timerIconEl.textContent = '⏰';
+                    timerTextEl.textContent = formatTime(game.timeLeft);
+                    game.timerIntervalId = setInterval(() => {
+                        game.timeLeft--;
+                        timerTextEl.textContent = formatTime(Math.max(0, game.timeLeft));
+                        if (game.timeLeft <= 0) {
+                            stopTimer();
+                            showSummary();
+                        }
+                    }, 1000);
+                } else {
+                    timerIconEl.textContent = '♾️';
+                    timerTextEl.textContent = '無限玩';
+                }
+            }
+
+            function showSummary() {
+                game.isPlaying = false;
+                resetHoldState(false);
+                stopTimer();
+                stopMic();
+
+                gameScreen.classList.add('hidden');
+                summaryScreen.classList.remove('hidden');
+
+                document.getElementById('summary-earned').textContent = game.earnedCount;
+                document.getElementById('summary-reward-emoji').textContent = config.rewardEmoji;
+                document.getElementById('summary-top-emoji').textContent = `🐰${config.rewardEmoji}`;
+                document.getElementById('summary-stats').textContent = `今次一共完成咗 ${game.completedCount} 粒音符`;
+
+                const tipEl = document.getElementById('summary-tip');
+                if (game.earnedCount < 10) tipEl.classList.remove('hidden');
+                else tipEl.classList.add('hidden');
+
+                const msgEl = document.getElementById('summary-message');
+                if (game.earnedCount >= 12) msgEl.textContent = '嘩！大豐收，你真係超級高手！🏆';
+                else if (game.earnedCount >= 6) msgEl.textContent = '好犀利呀！收集到好多獎勵，繼續保持！🌟';
+                else msgEl.textContent = '做得好呀！再試一次一定收集到更多！💪';
+
+                const grid = document.getElementById('summary-carrots-grid');
+                grid.innerHTML = '';
+                const showMax = Math.min(game.earnedCount, 40);
+                if (showMax === 0) {
+                    grid.innerHTML = '<span class="text-sm font-bold text-stone-400">今次仲未收集到獎勵，下次加油呀！</span>';
+                } else {
+                    for (let i = 0; i < showMax; i++) {
+                        const span = document.createElement('span');
+                        span.className = 'text-3xl sm:text-4xl';
+                        span.textContent = config.rewardEmoji;
+                        grid.appendChild(span);
+                    }
+                    if (game.earnedCount > 40) {
+                        const more = document.createElement('span');
+                        more.className = 'text-lg font-black text-carrotDark self-center ml-1';
+                        more.textContent = `+${game.earnedCount - 40}`;
+                        grid.appendChild(more);
+                    }
+                }
+            }
+
+            // ==========================================
+            // 11. Settings UI Binding
+            // ==========================================
+            const rewardEmojiInput = document.getElementById('reward-emoji-input');
+            const noteFilterButtons = document.getElementById('note-filter-buttons');
+            const mixNoteNotice = document.getElementById('mix-note-notice');
+
+            function syncRewardEmojiUI() {
+                document.getElementById('header-reward-preview').textContent = config.rewardEmoji;
+                document.getElementById('start-btn-emoji').textContent = config.rewardEmoji;
+                document.getElementById('hud-reward-emoji').textContent = config.rewardEmoji;
+                document.getElementById('summary-top-emoji').textContent = `🐰${config.rewardEmoji}`;
+                document.getElementById('summary-reward-emoji').textContent = config.rewardEmoji;
+            }
+
+            rewardEmojiInput.addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                config.rewardEmoji = val || '🥕';
+                syncRewardEmojiUI();
+            });
+
+            function renderNoteFilterButtons(resetAll = true) {
+                if (config.clefMode === 'mix') {
+                    noteFilterButtons.classList.add('hidden');
+                    mixNoteNotice.classList.remove('hidden');
+                    return;
+                }
+                mixNoteNotice.classList.add('hidden');
+                noteFilterButtons.classList.remove('hidden');
+                const pool = POSITION_POOLS[config.position][config.clefMode];
+
+                if (resetAll) {
+                    config.selectedNoteNames = pool.map(n => n.name);
+                }
+
+                noteFilterButtons.innerHTML = '';
+                pool.forEach(note => {
+                    const isSelected = config.selectedNoteNames.includes(note.name);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = note.letter;
+                    btn.className = isSelected
+                        ? 'btn-pill min-w-[38px] h-9 px-2.5 rounded-xl border-2 font-black text-sm bg-emerald-100 border-emerald-500 text-emerald-950'
+                        : 'btn-pill min-w-[38px] h-9 px-2.5 rounded-xl border-2 font-bold text-sm bg-white border-stone-200 text-stone-400';
+
+                    btn.addEventListener('click', () => {
+                        if (config.selectedNoteNames.includes(note.name)) {
+                            if (config.selectedNoteNames.length === 1) return;
+                            config.selectedNoteNames = config.selectedNoteNames.filter(x => x !== note.name);
+                        } else {
+                            config.selectedNoteNames.push(note.name);
+                        }
+                        renderNoteFilterButtons(false);
+                    });
+                    noteFilterButtons.appendChild(btn);
+                });
+            }
+
+            const setupBpmVal = document.getElementById('setup-bpm-val');
+            const bpmSlider = document.getElementById('bpm-slider');
+
+            function setBpm(val) {
+                const clamped = Math.max(40, Math.min(120, Math.round(val / 5) * 5));
+                config.bpm = clamped;
+                setupBpmVal.textContent = clamped;
+                bpmSlider.value = clamped;
+                gameBpmBadge.textContent = `BPM ${clamped}`;
+
+                document.querySelectorAll('.bpm-preset-btn').forEach(btn => {
+                    const isMatch = Number(btn.dataset.bpm) === clamped;
+                    btn.className = isMatch
+                        ? 'bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-rose-200 border-rose-500 text-rose-950'
+                        : 'bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600';
+                });
+            }
+
+            document.getElementById('bpm-minus-btn').addEventListener('click', () => setBpm(config.bpm - 5));
+            document.getElementById('bpm-plus-btn').addEventListener('click', () => setBpm(config.bpm + 5));
+            bpmSlider.addEventListener('input', (e) => setBpm(Number(e.target.value)));
+            document.querySelectorAll('.bpm-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => setBpm(Number(btn.dataset.bpm)));
+            });
+
+            // Buffer Time Setting
+            const setupBufferVal = document.getElementById('setup-buffer-val');
+            function setBufferMs(ms) {
+                config.bufferMs = ms;
+                localStorage.setItem(BUFFER_STORAGE_KEY, String(ms));
+                if (setupBufferVal) setupBufferVal.textContent = `${(ms / 1000).toFixed(1)}s`;
+                document.querySelectorAll('.buffer-btn').forEach(btn => {
+                    const isMatch = Number(btn.dataset.buffer) === ms;
+                    btn.className = isMatch
+                        ? 'buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-violet-200 border-violet-500 text-violet-950'
+                        : 'buffer-btn btn-pill py-1 rounded-xl border-2 text-[11px] font-black bg-white border-stone-200 text-stone-600';
+                });
+            }
+            document.querySelectorAll('.buffer-btn').forEach(btn => {
+                btn.addEventListener('click', () => setBufferMs(Number(btn.dataset.buffer)));
+            });
+
+            document.querySelectorAll('.pos-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    config.position = btn.dataset.position;
+                    document.querySelectorAll('.pos-btn').forEach(b => {
+                        b.className = 'pos-btn btn-pill py-2.5 px-2.5 rounded-2xl border-2 text-left bg-white border-stone-200 text-stone-500';
+                    });
+                    btn.className = 'pos-btn btn-pill py-2.5 px-2.5 rounded-2xl border-2 text-left bg-emerald-200 border-emerald-500 text-emerald-950';
+                    renderNoteFilterButtons(true);
+                });
+            });
+
+            document.querySelectorAll('.clef-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    config.clefMode = btn.dataset.clef;
+                    document.querySelectorAll('.clef-btn').forEach(b => {
+                        b.className = 'clef-btn btn-pill py-1.5 rounded-2xl border-2 font-bold text-xs sm:text-sm bg-white border-stone-200 text-stone-500';
+                    });
+                    btn.className = 'clef-btn btn-pill py-1.5 rounded-2xl border-2 font-bold text-xs sm:text-sm bg-orange-200 border-orange-500 text-orange-950';
+                    renderNoteFilterButtons(true);
+                });
+            });
+
+            document.querySelectorAll('.rhythm-toggle').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const r = btn.dataset.rhythm;
+                    if (config.rhythms.includes(r)) {
+                        if (config.rhythms.length === 1) return;
+                        config.rhythms = config.rhythms.filter(x => x !== r);
+                        btn.className = 'rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-white border-stone-200 text-stone-400';
+                        btn.querySelector('.check-badge').textContent = '⬜';
+                    } else {
+                        config.rhythms.push(r);
+                        btn.className = 'rhythm-toggle btn-pill w-full py-1.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between bg-emerald-100 border-emerald-400 text-emerald-900';
+                        btn.querySelector('.check-badge').textContent = '✅';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    config.gameMode = btn.dataset.mode;
+                    document.querySelectorAll('.mode-btn').forEach(b => {
+                        b.className = 'mode-btn btn-pill py-2 px-2 rounded-2xl border-2 font-black text-center bg-white border-stone-200 text-stone-500';
+                    });
+                    btn.className = 'mode-btn btn-pill py-2 px-2 rounded-2xl border-2 font-black text-center bg-sky-200 border-sky-500 text-sky-950';
+                });
+            });
+
+            const setupHintToggle = document.getElementById('setup-hint-toggle');
+            const setupHintStatus = document.getElementById('setup-hint-status');
+            setupHintToggle.addEventListener('click', () => {
+                config.showHint = !config.showHint;
+                setupHintStatus.textContent = config.showHint ? '開' : '關';
+                setupHintStatus.className = config.showHint
+                    ? 'px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black'
+                    : 'px-2 py-0.5 rounded-lg bg-stone-200 text-stone-600 text-xs font-black';
+            });
+
+            function startGame() {
+                game.queue = [];
+                game.completedCount = 0;
+                game.earnedCount = 0;
+                game.isLocked = false;
+                game.isPlaying = true;
+                game.lastNoteIdx = null;
+                game.lastClef = null;
+                game.bufferUntil = 0;
+                game.micDropSinceTime = null;
+                bufferPill.classList.add('hidden');
+                bufferPill.classList.remove('flex');
+
+                carrotScoreEl.textContent = '0';
+                gameBpmBadge.textContent = `BPM ${config.bpm}`;
+                setFeedback('準備好就彈第一粒音啦！');
+
+                setupScreen.classList.add('hidden');
+                summaryScreen.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+
+                buildFixedPiano();
+                renderConveyor();
+                startTimer();
+                startMic();
+            }
+
+            document.getElementById('start-game-btn').addEventListener('click', startGame);
+            document.getElementById('play-again-btn').addEventListener('click', startGame);
+            finishGameBtn.addEventListener('click', showSummary);
+
+            document.getElementById('back-to-setup-btn').addEventListener('click', () => {
+                game.isPlaying = false;
+                resetHoldState(false);
+                stopTimer();
+                stopMic();
+                gameScreen.classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+            });
+
+            document.getElementById('summary-settings-btn').addEventListener('click', () => {
+                summaryScreen.classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+            });
+
+            document.getElementById('toggle-hint-btn').addEventListener('click', () => {
+                config.showHint = !config.showHint;
+                renderConveyor();
+            });
+
+            micBtn.addEventListener('click', toggleMic);
+
+            // Initial UI Sync
+            renderNoteFilterButtons(true);
+            syncRewardEmojiUI();
+            setBufferMs(config.bufferMs);
+        });
+    </script>
+</body>
+</html>
