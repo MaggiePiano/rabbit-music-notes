@@ -303,24 +303,24 @@
             </div>
 
             <!-- Section 4: 長音數幾快？ -->
-<div class="bg-rose-50/75 border-2 border-rose-200 rounded-3xl p-3 flex flex-col justify-between gap-2">
-    <div class="flex items-center gap-1.5">
-        <span class="text-lg shrink-0">🥁</span>
-        <h2 class="text-sm sm:text-base font-black text-wood whitespace-nowrap">4. 長音數幾快？</h2>
-    </div>
-    <div class="flex items-center justify-center gap-3">
-        <button type="button" id="bpm-minus-btn" class="btn-pill w-8 h-8 rounded-xl bg-white border-2 border-rose-300 text-rose-700 font-black text-lg flex items-center justify-center">−</button>
-        <span id="setup-bpm-val" class="min-w-[46px] text-center text-xl font-black text-carrotDark">80</span>
-        <button type="button" id="bpm-plus-btn" class="btn-pill w-8 h-8 rounded-xl bg-white border-2 border-rose-300 text-rose-700 font-black text-lg flex items-center justify-center">+</button>
-    </div>
-    <input type="range" id="bpm-slider" class="bpm-slider w-full" min="40" max="120" step="5" value="80">
-    <div class="flex items-center justify-between gap-1.5">
-        <button type="button" data-bpm="60" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">60</button>
-        <button type="button" data-bpm="80" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-rose-200 border-rose-500 text-rose-950">80</button>
-        <button type="button" data-bpm="100" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">100</button>
-        <button type="button" data-bpm="120" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">120</button>
-    </div>
-</div>
+            <div class="bg-rose-50/75 border-2 border-rose-200 rounded-3xl p-3 flex flex-col justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-lg shrink-0">🥁</span>
+                    <h2 class="text-sm sm:text-base font-black text-wood whitespace-nowrap">4. 長音數幾快？</h2>
+                </div>
+                <div class="flex items-center justify-center gap-3">
+                    <button type="button" id="bpm-minus-btn" class="btn-pill w-8 h-8 rounded-xl bg-white border-2 border-rose-300 text-rose-700 font-black text-lg flex items-center justify-center">−</button>
+                    <span id="setup-bpm-val" class="min-w-[46px] text-center text-xl font-black text-carrotDark">80</span>
+                    <button type="button" id="bpm-plus-btn" class="btn-pill w-8 h-8 rounded-xl bg-white border-2 border-rose-300 text-rose-700 font-black text-lg flex items-center justify-center">+</button>
+                </div>
+                <input type="range" id="bpm-slider" class="bpm-slider w-full" min="40" max="120" step="5" value="80">
+                <div class="flex items-center justify-between gap-1.5">
+                    <button type="button" data-bpm="60" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">60</button>
+                    <button type="button" data-bpm="80" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-rose-200 border-rose-500 text-rose-950">80</button>
+                    <button type="button" data-bpm="100" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">100</button>
+                    <button type="button" data-bpm="120" class="bpm-preset-btn btn-pill flex-1 py-1 rounded-xl border-2 text-xs font-black bg-white border-rose-200 text-stone-600">120</button>
+                </div>
+            </div>
 
             <!-- Section 5: 遊戲模式 + 音名提示開關 + Buffer 時間 -->
             <div class="bg-sky-50/75 border-2 border-sky-200 rounded-3xl p-3 flex flex-col gap-2">
@@ -413,7 +413,7 @@
         </header>
 
         <!-- Center Stage: Conveyor Staff + Bunny Track -->
-       <main class="storybook-card rounded-[2rem] px-2.5 py-2 sm:px-4 sm:py-3 flex flex-col gap-1.5 sm:gap-2 relative overflow-hidden">
+        <main class="storybook-card rounded-[2rem] px-2.5 py-2 sm:px-4 sm:py-3 flex flex-col gap-1.5 sm:gap-2 relative overflow-hidden">
             
             <!-- Animated ✅ / ❌ Pop -->
             <div id="status-pop" class="hidden pointer-events-none absolute top-[36%] left-[24.46%] z-40 text-6xl sm:text-7xl drop-shadow-lg" style="transform: translate(-50%, -50%);">
@@ -439,7 +439,7 @@
 
             <!-- SVG Musical Staff Conveyor -->
             <div class="w-full py-1 flex items-center justify-center overflow-hidden">
-    <svg id="staff-svg" viewBox="0 0 920 220" class="w-full h-auto max-h-[285px]">
+                <svg id="staff-svg" viewBox="0 0 920 220" class="w-full h-auto max-h-[285px]">
                     <defs>
                         <clipPath id="notes-clip">
                             <rect x="135" y="0" width="775" height="360"/>
@@ -578,7 +578,6 @@
                         { name: 'F4', letter: 'F', octave: 4, midi: 65, step: 1,  ledger: false },
                         { name: 'G4', letter: 'G', octave: 4, midi: 67, step: 2,  ledger: false }
                     ],
-                    // Ordered F, G, A, B, C ascending to Middle C
                     bass: [
                         { name: 'F3', letter: 'F', octave: 3, midi: 53, step: 6,  ledger: false },
                         { name: 'G3', letter: 'G', octave: 3, midi: 55, step: 7,  ledger: false },
@@ -626,14 +625,14 @@
             // ==========================================
             const savedBuffer = Number(localStorage.getItem(BUFFER_STORAGE_KEY));
             const config = {
-                position: 'middleC',   // 'middleC' | 'G' | 'C'
-                clefMode: 'treble',    // 'treble' | 'bass' | 'mix'
+                position: 'middleC',
+                clefMode: 'treble',
                 selectedNoteNames: ['C4', 'D4', 'E4', 'F4', 'G4'],
                 rhythms: ['quarter'],
-                bpm: 80,               // Default 80 BPM (40-120)
-                gameMode: 'timed',     // 'timed' | 'endless'
+                bpm: 80,
+                gameMode: 'timed',
                 rewardEmoji: '🥕',
-                showHint: false,       // DEFAULT OFF
+                showHint: false,
                 bufferMs: savedBuffer > 0 ? savedBuffer : 700
             };
 
@@ -666,7 +665,7 @@
                 bufferUntil: 0,
                 bufferTimeoutId: null,
 
-                // Microphone
+                // Microphone & acoustic decay thresholds
                 micActive: false,
                 audioCtx: null,
                 analyser: null,
@@ -675,7 +674,10 @@
                 lastMidi: null,
                 holdFrames: 0,
                 requiredFrames: 3,
-                wrongCooldown: 0
+                wrongCooldown: 0,
+                startRmsThreshold: 0.025,
+                sustainRmsThreshold: 0.007,
+                micDropSinceTime: null
             };
 
             // ==========================================
@@ -1165,7 +1167,6 @@
                     setFeedback('✅ 答啱喇！繼續下一粒！', 'good');
                 }
 
-                // Pause mic detection using configurable bufferMs
                 game.bufferUntil = Date.now() + config.bufferMs;
                 showBufferCountdown();
 
@@ -1175,6 +1176,7 @@
                     game.isLocked = false;
                     game.lastMidi = null;
                     game.holdFrames = 0;
+                    game.micDropSinceTime = null;
                 });
             }
 
@@ -1334,7 +1336,7 @@
                 let rms = 0;
                 for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
                 rms = Math.sqrt(rms / SIZE);
-                if (rms < 0.015) return -1;
+                if (rms < 0.006) return -1;
 
                 let r1 = 0, r2 = SIZE - 1, thres = 0.2;
                 for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
@@ -1376,12 +1378,28 @@
                 const rms = Math.sqrt(sum / buffer.length);
                 volumeBar.style.width = `${Math.min(100, rms * 450)}%`;
 
-                const freq = autoCorrelate(buffer, game.audioCtx.sampleRate);
+                const now = performance.now();
+                const currQ = game.queue[0];
+                const isHoldingTarget = (
+                    game.holdStartTime !== null &&
+                    game.holdActiveSource === 'mic' &&
+                    currQ &&
+                    !game.isLocked
+                );
+
+                const effectiveMinRms = isHoldingTarget ? game.sustainRmsThreshold : game.startRmsThreshold;
+                const freq = rms >= effectiveMinRms ? autoCorrelate(buffer, game.audioCtx.sampleRate) : -1;
+
                 if (freq > 80 && freq < 1100) {
                     const midi = freqToMidi(freq);
                     const name = NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
                     heardNoteEl.textContent = name;
                     micDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                    game.micDropSinceTime = null;
+
+                    if (isHoldingTarget && midi === currQ.note.midi) {
+                        game.holdLastValidTime = now;
+                    }
 
                     if (midi === game.lastMidi) {
                         game.holdFrames++;
@@ -1393,9 +1411,22 @@
                         game.holdFrames = 1;
                     }
                 } else {
-                    micDot.className = 'w-2.5 h-2.5 rounded-full bg-stone-300';
-                    game.lastMidi = null;
-                    game.holdFrames = 0;
+                    // If currently sustaining a long note and volume is still above sustain threshold,
+                    // allow weak/noisy tail frames without breaking hold immediately.
+                    if (isHoldingTarget && rms >= game.sustainRmsThreshold) {
+                        game.holdLastValidTime = now;
+                        game.micDropSinceTime = null;
+                        micDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                    } else {
+                        micDot.className = 'w-2.5 h-2.5 rounded-full bg-stone-300';
+                        if (game.micDropSinceTime === null) {
+                            game.micDropSinceTime = now;
+                        }
+                        if (now - game.micDropSinceTime > HOLD_GRACE_MS) {
+                            game.lastMidi = null;
+                            game.holdFrames = 0;
+                        }
+                    }
                 }
                 game.rafId = requestAnimationFrame(updateMicLoop);
             }
@@ -1414,6 +1445,7 @@
                     source.connect(game.analyser);
                     game.stream = stream;
                     game.micActive = true;
+                    game.micDropSinceTime = null;
 
                     micBtn.className = 'relative btn-pill bg-gradient-to-b from-rose-400 to-rose-500 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-md border-b-4 border-rose-700 flex items-center gap-1.5';
                     micIcon.textContent = '⏹️';
@@ -1427,6 +1459,7 @@
 
             function stopMic() {
                 game.micActive = false;
+                game.micDropSinceTime = null;
                 if (game.rafId) { cancelAnimationFrame(game.rafId); game.rafId = null; }
                 if (game.stream) { game.stream.getTracks().forEach(t => t.stop()); game.stream = null; }
                 if (game.audioCtx) { game.audioCtx.close().catch(() => {}); game.audioCtx = null; }
@@ -1691,6 +1724,7 @@
                 game.lastNoteIdx = null;
                 game.lastClef = null;
                 game.bufferUntil = 0;
+                game.micDropSinceTime = null;
                 bufferPill.classList.add('hidden');
                 bufferPill.classList.remove('flex');
 
